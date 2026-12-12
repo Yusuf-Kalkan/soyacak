@@ -1,0 +1,147 @@
+name: Soyacak checks and deployment
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: soyacak-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    name: Application checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.3"
+          terraform_wrapper: false
+      - name: Check Terraform formatting
+        run: terraform fmt -check -recursive infra
+      - name: Check Python syntax
+        run: python -m compileall -q backend
+      - name: Build frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+  aws:
+    name: AWS plan or deploy
+    needs: checks
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      TF_IN_AUTOMATION: "true"
+      AWS_REGION: eu-north-1
+      AWS_STATE_BUCKET: ${{ vars.AWS_STATE_BUCKET }}
+    defaults:
+      run:
+        working-directory: infra/aws
+    steps:
+      - uses: actions/checkout@v5
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.3"
+          terraform_wrapper: false
+      - name: Sign in to AWS with GitHub OIDC
+        uses: aws-actions/configure-aws-credentials@v5
+        with:
+          aws-region: ${{ env.AWS_REGION }}
+          role-to-assume: ${{ github.event_name == 'push' && vars.AWS_DEPLOY_ROLE_ARN || vars.AWS_PLAN_ROLE_ARN }}
+      - name: Initialize and validate Terraform
+        run: |
+          terraform init -input=false -backend-config="bucket=$AWS_STATE_BUCKET" -backend-config="region=$AWS_REGION"
+          terraform validate
+      - name: Plan pull request
+        if: github.event_name == 'pull_request'
+        run: terraform plan -input=false -lock=false -no-color
+      - name: Deploy AWS from main
+        if: github.event_name == 'push'
+        run: |
+          terraform plan -input=false -out=deploy.tfplan
+          terraform apply -input=false deploy.tfplan
+
+  azure:
+    name: Azure plan or deploy
+    needs: checks
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      TF_IN_AUTOMATION: "true"
+      ARM_USE_OIDC: "true"
+      ARM_USE_AZUREAD: "true"
+      ARM_USE_CLI: "false"
+      ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      ARM_CLIENT_ID: ${{ github.event_name == 'push' && vars.AZURE_DEPLOY_CLIENT_ID || vars.AZURE_PLAN_CLIENT_ID }}
+      AZURE_STATE_STORAGE_ACCOUNT: ${{ vars.AZURE_STATE_STORAGE_ACCOUNT }}
+      TF_VAR_web_operator_object_id: ${{ vars.AZURE_WEB_OPERATOR_OBJECT_ID }}
+    defaults:
+      run:
+        working-directory: infra/azure
+    steps:
+      - uses: actions/checkout@v5
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.3"
+          terraform_wrapper: false
+      - name: Initialize and validate Terraform
+        run: |
+          terraform init -input=false -backend-config="storage_account_name=$AZURE_STATE_STORAGE_ACCOUNT"
+          terraform validate
+      - name: Plan pull request
+        if: github.event_name == 'pull_request'
+        run: terraform plan -input=false -lock=false -no-color
+      - name: Deploy Azure infrastructure from main
+        if: github.event_name == 'push'
+        id: deploy
+        run: |
+          terraform plan -input=false -out=deploy.tfplan
+          terraform apply -input=false deploy.tfplan
+          echo "storage_account=$(terraform output -raw web_storage_account)" >> "$GITHUB_OUTPUT"
+      - name: Sign in to Azure CLI with GitHub OIDC
+        if: github.event_name == 'push'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ env.ARM_CLIENT_ID }}
+          tenant-id: ${{ env.ARM_TENANT_ID }}
+          subscription-id: ${{ env.ARM_SUBSCRIPTION_ID }}
+      - uses: actions/setup-node@v4
+        if: github.event_name == 'push'
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Build and publish the website
+        if: github.event_name == 'push'
+        working-directory: frontend
+        env:
+          STORAGE_ACCOUNT: ${{ steps.deploy.outputs.storage_account }}
+          VITE_GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}
+        run: |
+          npm ci
+          npm run build
+          az storage blob upload-batch --account-name "$STORAGE_ACCOUNT" \
+            --destination '$web' --source dist --auth-mode login --overwrite true --only-show-errors
