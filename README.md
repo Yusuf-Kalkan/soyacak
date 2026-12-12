@@ -6,6 +6,8 @@ Soyacak profiles small CSV files. Upload a file to see its row count, column cou
 
 **Author · Yusuf Kalkan**
 
+[Open Soyacak on Azure](https://dvweb29d41fe2adb1c6ec.z1.web.core.windows.net/). Sign-in requires a Microsoft account in the project tenant.
+
 ## Architecture
 
 ```mermaid
@@ -65,8 +67,18 @@ The GitHub plan identities can inspect the deployed application and its state. T
 - The Entra API and SPA registrations were created in the console to configure the tenant and delegated `access_as_user` scope. The SPA redirect list includes the local and Azure site URLs.
 - The GA4 property and web data stream are set up in Google Analytics. GitHub repository settings store the public names and identifiers used by Actions.
 
+## Verify the deployed application
+
+1. Sign in with Microsoft on the Azure site.
+2. Download the example CSV from the upload panel and upload it. The result should show **5 rows, 4 columns, and 2 missing cells**. The mean for `sockets` should be **5**.
+3. Refresh the page and reopen the upload from history to verify that DynamoDB retained the result.
+4. In the GA4 property, open **Reports → Realtime → Event count by event name** and look for `csv_uploaded`.
+5. In GitHub Actions, open a same-repository PR run to view the AWS and Azure Terraform plans. Open the resulting `main` run after merge to see the AWS apply and Azure publication.
+
 ## Costs and teardown
 
-Costs come from Azure blob storage and requests, AWS Lambda, API Gateway, DynamoDB, CloudWatch, S3 and Secrets Manager. The project uses demand-based compute, DynamoDB on-demand billing and Azure LRS storage. Both accounts have a USD 5 budget alert. Actual account costs and the demonstration link are collected at delivery.
+The planning estimate is **about USD 1 before credits for a week of classroom use**, assuming up to 100 CSV uploads of at most 2 MiB each, limited browser traffic, and one Secrets Manager secret. The main recurring charge is the secret. The other services bill for requests, storage, data transfer, or function execution. Both cloud accounts have a USD 5 budget alert. [AWS Secrets Manager pricing](https://aws.amazon.com/secrets-manager/pricing/) · [AWS API Gateway pricing](https://aws.amazon.com/api-gateway/pricing/) · [Azure Blob Storage pricing](https://azure.microsoft.com/pricing/details/storage/blobs/).
+
+The actual AWS and Azure cost screenshots and the demo video link are added at submission.
 
 After recording the demo, destroy the application stacks and GitHub OIDC stacks using the operator credentials. Preserve the Terraform state backends until the other stacks have been destroyed. Resources shared with other projects, such as an existing GitHub OIDC provider, must be left in their owning stack.
