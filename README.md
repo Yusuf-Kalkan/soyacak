@@ -81,7 +81,3 @@ The planning estimate is **about USD 1 before credits for a week of classroom us
 
 Drive Link For Video
 https://drive.google.com/file/d/1u5OAoPNDY0Ifc51zXB49hhUNU5QppnAU/view?usp=sharing
-
-The actual AWS and Azure cost screenshots and the demo video link are added at submission.
-
-After recording the demo, destroy the application stacks and GitHub OIDC stacks using the operator credentials. Preserve the Terraform state backends until the other stacks have been destroyed. Resources shared with other projects, such as an existing GitHub OIDC provider, must be left in their owning stack.
