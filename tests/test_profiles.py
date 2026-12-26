@@ -78,9 +78,13 @@ class ProfileTests(unittest.TestCase):
         public = ROOT / "frontend" / "public"
         data = json.loads((public / "demo-reports.json").read_text())
         for item in data:
-            self.assertEqual(item["profile"], profile_csv((public / item["filename"]).read_bytes()))
+            source = public / item["filename"]
+            profiler = profile_json if source.suffix == ".json" else profile_csv
+            self.assertEqual(item["profile"], profiler(source.read_bytes()))
         self.assertEqual(data[0]["profile"]["duplicate_rows"], 1)
         self.assertEqual(data[1]["profile"]["duplicate_rows"], 0)
+        self.assertEqual(data[2]["profile"]["format"], "json")
+        self.assertEqual(data[2]["profile"]["duplicate_rows"], 1)
 
 
 if __name__ == "__main__":
