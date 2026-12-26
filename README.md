@@ -4,7 +4,7 @@
 
 A serverless data-quality workspace for ingesting small datasets, finding completeness and consistency problems, and comparing dataset versions. The original course submission connected an Azure-hosted frontend to AWS analysis services; this **v2 portfolio branch** extends that system with a richer, responsive quality dashboard and a reproducible synthetic demonstration.
 
-> **[Open the live portfolio demo](https://dvweb29d41fe2adb1c6ec.z1.web.core.windows.net/portfolio/index.html?demo=1)** — public, credential-free synthetic preview served from the existing Azure static site under an isolated path. The full authenticated AWS/Azure v2 pipeline has **not** been deployed. The demo uses precomputed reports; it does not simulate an actual cloud upload, authenticate users, or send analytics. The original course site remains unchanged.
+> **[Open the live portfolio demo](https://dvweb29d41fe2adb1c6ec.z1.web.core.windows.net/portfolio/index.html?demo=1)** — public, credential-free synthetic preview served from the existing Azure static site under an isolated path. The full authenticated AWS/Azure v2 pipeline has **not** been deployed. The demo uses precomputed reports; it does not simulate an actual cloud upload, authenticate users, or send analytics. The original course site remains unchanged. The hosted preview depends on the existing 30-day Azure free trial (expected credit window through approximately 11 Jan 2027; exact availability may vary). If the URL stops responding, the local demo instructions below remain usable. The live preview does not connect to the AWS backend.
 
 ## See it locally — no cloud account required
 
