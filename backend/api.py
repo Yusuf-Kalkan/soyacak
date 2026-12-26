@@ -64,13 +64,13 @@ def _create_upload(owner, event):
     filename, size = body.get("filename"), body.get("size")
     if (
         not isinstance(filename, str)
-        or not filename.lower().endswith((".csv", ".json"))
+        or not filename.lower().endswith(".csv")
         or not 5 <= len(filename) <= 180
         or any(ord(char) < 32 or char in "/\\" for char in filename)
     ):
-        return _response(400, {"error": "Choose a CSV or JSON file with a valid filename."})
+        return _response(400, {"error": "Choose a CSV file with a valid filename. JSON uploads are not enabled."})
     if type(size) is not int or not 1 <= size <= MAX_BYTES:
-        return _response(400, {"error": "Choose a non-empty CSV or JSON file up to 2 MiB."})
+        return _response(400, {"error": "Choose a non-empty CSV file up to 2 MiB."})
 
     upload_id = f"{time.time_ns() // 1_000_000:012x}{secrets.token_hex(10)}"
     extension = filename.rsplit(".", 1)[-1].lower()
