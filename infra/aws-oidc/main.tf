@@ -146,7 +146,7 @@ data "aws_iam_policy_document" "deploy" {
     resources = ["${local.state_arn}/datavault/aws.tfstate.tflock"]
   }
   statement {
-    actions   = ["s3:PutBucketCORS"]
+    actions   = ["s3:PutBucketCORS", "s3:PutBucketNotification"]
     resources = [local.uploads_arn]
   }
   statement {
@@ -182,3 +182,4 @@ output "plan_role_arn" {
 output "deploy_role_arn" {
   value = aws_iam_role.github["deploy"].arn
 }
+

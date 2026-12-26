@@ -35,6 +35,10 @@ jobs:
         run: terraform fmt -check -recursive infra
       - name: Check Python syntax
         run: python -m compileall -q backend
+      - name: Test profiles and cloud handler contracts
+        run: |
+          python -m pip install boto3
+          python -m unittest discover -s tests -v
       - name: Build frontend
         working-directory: frontend
         run: |
@@ -78,6 +82,7 @@ jobs:
         if: github.event_name == 'push'
         run: |
           terraform plan -input=false -out=deploy.tfplan
+          terraform show -json deploy.tfplan | python ../../scripts/verify_release_plan.py aws
           terraform apply -input=false deploy.tfplan
 
   azure:
@@ -119,6 +124,7 @@ jobs:
         id: deploy
         run: |
           terraform plan -input=false -out=deploy.tfplan
+          terraform show -json deploy.tfplan | python ../../scripts/verify_release_plan.py azure
           terraform apply -input=false deploy.tfplan
           echo "storage_account=$(terraform output -raw web_storage_account)" >> "$GITHUB_OUTPUT"
       - name: Sign in to Azure CLI with GitHub OIDC
@@ -140,8 +146,14 @@ jobs:
         env:
           STORAGE_ACCOUNT: ${{ steps.deploy.outputs.storage_account }}
           VITE_GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}
+          VITE_ENTRA_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          VITE_ENTRA_CLIENT_ID: ${{ vars.SOYACAK_SPA_CLIENT_ID }}
+          VITE_ENTRA_SCOPE: ${{ vars.SOYACAK_API_SCOPE }}
+          VITE_API_URL: ${{ vars.SOYACAK_API_URL }}
         run: |
+          test -n "$VITE_ENTRA_TENANT_ID" && test -n "$VITE_ENTRA_CLIENT_ID" && test -n "$VITE_ENTRA_SCOPE" && test -n "$VITE_API_URL" || { echo "Cloud frontend variables are missing; refusing to publish a demo-only build."; exit 1; }
           npm ci
           npm run build
           az storage blob upload-batch --account-name "$STORAGE_ACCOUNT" \
             --destination '$web' --source dist --auth-mode login --overwrite true --only-show-errors
+

@@ -1,83 +1,136 @@
-# Soyacak
+# Multi-Cloud Data Quality Platform (AWS & Azure)
 
-Soyacak profiles small CSV files. Upload a file to see its row count, column count, missing cells, and numeric summaries. Signed-in users can reopen their recent analyses.
+**Soyacak · Cloud Computing course project · Yusuf Kalkan**
 
-**Course project · Cloud Computing**
+A serverless data-quality workspace for ingesting small datasets, finding completeness and consistency problems, and comparing dataset versions. The original course submission connected an Azure-hosted frontend to AWS analysis services; this **v2 portfolio branch** extends that system with a richer, responsive quality dashboard and a reproducible synthetic demonstration.
 
-**Author · Yusuf Kalkan**
+> **[Open the live portfolio demo](https://dvweb29d41fe2adb1c6ec.z1.web.core.windows.net/portfolio/index.html?demo=1)** — public, credential-free synthetic preview served from the existing Azure static site under an isolated path. The authenticated root app and its AWS processing path are separate from this synthetic preview; release status is recorded in GitHub Actions. The demo uses precomputed reports; it does not simulate an actual cloud upload, authenticate users, or send analytics. The synthetic preview has its own isolated path and does not alter the authenticated root application. The hosted preview depends on the existing 30-day Azure free trial (expected credit window through approximately 11 Jan 2027; exact availability may vary). If the URL stops responding, the local demo instructions below remain usable. The live preview does not connect to the AWS backend.
 
-[Open Soyacak on Azure](https://dvweb29d41fe2adb1c6ec.z1.web.core.windows.net/). Sign-in requires a Microsoft account in the project tenant.
+## See it locally — no cloud account required
 
-## Architecture
+Node.js 24 and Python 3.12+ are sufficient. Clone this branch and open the demo:
 
-```mermaid
-flowchart TD
-    AZ["Azure Blob static site"] --> UI["Browser"]
-    UI <-->|"Sign in and obtain access token"| ENTRA["Microsoft Entra ID"]
-    UI -->|"Bearer token and API calls"| GW["AWS API Gateway"]
-    GW --> API["API Lambda"]
-    API -->|"Read HMAC key"| SM["AWS Secrets Manager"]
-    API -->|"Create upload record and query history"| DB["DynamoDB"]
-    API -->|"Issue a short-lived upload URL"| UI
-    UI -->|"Upload CSV"| S3["Private AWS S3 bucket"]
-    S3 -->|"ObjectCreated event"| WORKER["Analysis Lambda"]
-    WORKER -->|"Write CSV summary"| DB
-    UI -->|"csv_uploaded"| GA["Google Analytics 4"]
-```
-
-| Component | Service and purpose |
-| --- | --- |
-| Web | Azure Blob static website serves the frontend from a public HTTPS address. |
-| Sign-in | Microsoft Entra issues a tenant-specific access token. API Gateway validates its signature, issuer, API audience and scope. |
-| API | An AWS Lambda returns upload URLs and retrieves records for the signed-in user. |
-| Files | A private S3 bucket receives CSVs through short-lived, signed upload URLs. |
-| Analysis | A separate Lambda starts on S3 object creation and profiles the uploaded CSV. |
-| Results | DynamoDB stores processing status and column summaries. |
-| Secrets | AWS Secrets Manager holds the HMAC key used to derive user partition identifiers. |
-| Analytics | GA4 receives `csv_uploaded` when the browser successfully uploads a file. |
-| Delivery | Terraform provisions the infrastructure. GitHub Actions plans PRs and deploys from `main` using OIDC. |
-
-## Local frontend
-
-Install Node.js 24 and run:
-
-```sh
-cd frontend
+```bash
+git clone --branch feature/data-quality-dashboard https://github.com/Yusuf-Kalkan/soyacak.git
+cd soyacak/frontend
 npm ci
 npm run dev
 ```
 
-Open `http://localhost:5173/` and sign in with an account in the configured tenant. The example CSV in the web interface uses fictional station records. Files must be UTF-8 CSVs up to 2 MiB.
+Open **http://localhost:5173/?demo=1**. Pick the original CSV, set it as the baseline, select the cleaned CSV, inspect the comparison, switch to the JSON sample, and export a quality report. Downloadable fixtures are deliberately synthetic and contain no customer or operational data.
 
-## Infrastructure and deployment
+For a standalone offline preview, build once with `npm run build`, then from the frontend directory run `python -m http.server 8080 --directory dist` and open http://localhost:8080/?demo=1. No credentials or external requests are required at runtime.
 
-- `infra/aws-state` creates the private, versioned S3 state bucket. `infra/aws` creates the API, private uploads bucket, table, functions and Secrets Manager resource.
-- `infra/azure-state` creates the private Azure state container. `infra/azure` creates the static web host. The two bootstrap stacks use local state because they create their own backends.
-- `infra/aws-oidc` and `infra/azure-oidc` create the separately scoped GitHub identities for PR plans and deployments. Run `scripts/Initialize-Ci.ps1` from a PowerShell session with AWS and Azure CLI access after the application stacks are deployed.
-- Use the identifiers printed by the script as GitHub Actions repository variables. Add `GA_MEASUREMENT_ID` from the GA4 web stream. The same value can be set as `VITE_GA_MEASUREMENT_ID` for a manual frontend build.
-- The website is built with `npm ci` and `npm run build`. Publish `frontend/dist` to the storage account’s `$web` container with Azure CLI and Entra authentication.
+## Dashboard preview
 
-For this repository, the script's `-Publish` option publishes the web build, configures GitHub repository variables and pushes the initial source commit. The local GitHub CLI session needs standard repository access and permission to push workflow files. The cloud access used by GitHub Actions comes from the federated cloud identities.
+All screenshots below are from the credential-free synthetic demo, captured in an isolated Chrome browser at 1440×1050 and 390×844 viewport sizes. The report is precomputed, not evidence of a live upload.
 
-The GitHub plan identities can inspect the deployed application and its state. The deploy identities can update the existing application and publish website files. Use the cloud administrator accounts for initial provisioning, IAM and RBAC changes, and teardown. Runs from fork PRs execute application checks without cloud access.
+![Product overview and sample report](portfolio-evidence/desktop-landing.png)
 
-### Initial console configuration
+![Desktop quality dashboard](portfolio-evidence/desktop-csv.png)
 
-- AWS and Azure cost budgets were created up front to track charges during development.
-- The Entra API and SPA registrations were created in the console to configure the tenant and delegated `access_as_user` scope. The SPA redirect list includes the local and Azure site URLs.
-- The GA4 property and web data stream are set up in Google Analytics. GitHub repository settings store the public names and identifiers used by Actions.
+![Desktop baseline comparison](portfolio-evidence/desktop-comparison.png)
 
-## Verify the deployed application
+[Mobile overview](portfolio-evidence/mobile-landing.png) · [Desktop JSON sample](portfolio-evidence/desktop-json.png) · [Mobile CSV](portfolio-evidence/mobile-csv.png) · [Mobile comparison](portfolio-evidence/mobile-comparison.png) · [Mobile JSON](portfolio-evidence/mobile-json.png)
 
-1. Sign in with Microsoft on the Azure site.
-2. Download the example CSV from the upload panel and upload it. The result should show **5 rows, 4 columns, and 2 missing cells**. The mean for `sockets` should be **5**.
-3. Refresh the page and reopen the upload from history to verify that DynamoDB retained the result.
-4. In the GA4 property, open **Reports → Realtime → Event count by event name** and look for `csv_uploaded`.
-5. In GitHub Actions, open a same-repository PR run to view the AWS and Azure Terraform plans. Open the resulting `main` run after merge to see the AWS apply and Azure publication.
+## Why this matters
 
-## Costs and teardown
+A dataset can arrive successfully while still being unsuitable for analysis. The workspace makes quality visible before downstream reporting or modelling by surfacing missing values, duplicate rows, inferred column types, numeric distributions and outliers. A user can compare schema and quality changes after a cleaning step rather than inspecting raw records manually.
 
-The planning estimate is **about USD 1 before credits for a week of classroom use**, assuming up to 100 CSV uploads of at most 2 MiB each, limited browser traffic, and one Secrets Manager secret. The main recurring charge is the secret. The other services bill for requests, storage, data transfer, or function execution. Both cloud accounts have a USD 5 budget alert. [AWS Secrets Manager pricing](https://aws.amazon.com/secrets-manager/pricing/) · [AWS API Gateway pricing](https://aws.amazon.com/api-gateway/pricing/) · [Azure Blob Storage pricing](https://azure.microsoft.com/pricing/details/storage/blobs/).
+| Synthetic demonstration | Rows | Columns | Missing cells | Duplicate rows |
+| --- | ---: | ---: | ---: | ---: |
+| Original CSV | 101 | 6 | 8 | 1 |
+| Cleaned CSV | 100 | 6 | 0 | 0 |
+| Flat JSON sample | 9 | 4 | 2 | 1 |
 
-Drive Link For Video
-https://drive.google.com/file/d/1u5OAoPNDY0Ifc51zXB49hhUNU5QppnAU/view?usp=sharing
+These are deterministic fixture results, **not production observations or measured customer outcomes**. The demo illustrates the effect of removing deliberately injected defects. The underlying profiler can independently regenerate all three reports.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Azure
+        SITE["Azure Blob Static Website"]
+        ID["Microsoft Entra ID"]
+    end
+    subgraph AWS
+        GW["API Gateway · JWT authorizer"]
+        API["API Lambda"]
+        S3["Private S3 uploads"]
+        WORK["Analysis Lambda"]
+        DB["DynamoDB status + reports"]
+        SECRET["Secrets Manager"]
+    end
+    USER["Browser"] --> SITE
+    USER <-->|"Sign-in / token"| ID
+    USER -->|"Authenticated requests"| GW
+    GW --> API
+    API -->|"Derive owner ID"| SECRET
+    API -->|"Create pending record / read history"| DB
+    API -->|"Short-lived signed URL"| USER
+    USER -->|"Direct upload"| S3
+    S3 -->|"ObjectCreated"| WORK
+    WORK -->|"Conditional result update"| DB
+    GH["GitHub Actions · OIDC"] -. "Terraform plan / approved deploy" .-> AWS
+    GH -. "Static build / approved deploy" .-> Azure
+```
+
+**Original deployment:** Azure Blob static site, Entra sign-in, AWS API Gateway, two Lambda functions, private S3, DynamoDB and Secrets Manager. The course version handled CSV upload/analysis, history and GA4 events. GitHub OIDC federated identities delivered the infrastructure and website. The original main-branch workflow's AWS and Azure apply completed successfully on 14 Dec 2026.
+
+**v2 additions:** CSV and flat JSON profiling, duplicate/distinct counts, type inference, bounded numeric summaries (median, quartiles, histograms and 1.5-IQR outliers), completeness metrics, baseline comparison, searchable columns and versioned JSON report export. The new demo is independent of authentication and processing services; its public preview uses static Azure Blob hosting. Local mode never initializes sign-in or telemetry unless explicitly configured for a cloud build.
+
+## Engineering choices
+
+- **Serverless, not a persistent VM.** An upload notification invokes the worker; DynamoDB records processing state. The design avoids a dedicated always-on application server.
+- **Direct-to-storage upload.** API authorization is separate from the data transfer: short-lived, owner-scoped S3 URLs constrain size, object key and content type.
+- **Small bounded reports.** Inputs are capped at 2 MiB, 100 columns, 100,000 rows and 500,000 cells. Nested JSON is rejected. Reports retain summaries, not raw example rows or categorical values.
+- **Replay safety.** The worker conditionally updates only existing pending records. Duplicate events do not recreate expired rows. Mock contracts test tenant isolation, owner scoping, malformed input and state transitions.
+- **Infrastructure as code.** Separate Terraform stacks manage AWS/Azure project resources, state storage and OIDC roles. PR workflows plan; main workflows historically applied approved changes. No credentials are committed for this preview.
+
+## Verification and evidence
+
+| Check | Result |
+| --- | --- |
+| Python unit and mocked cloud-handler contracts | 20 tests, including release gate, CSV/JSON, fixture reproducibility, malformed input, bounded reports, tenant/owner scope and replay |
+| Frontend | Vite production build passed ([portfolio CI](https://github.com/Yusuf-Kalkan/soyacak/actions/runs/51991147381)) |
+| Local browser smoke | Chrome desktop and mobile: keyboard-accessible landing and findings-to-column navigation, CSV/JSON profiles, baseline comparison, JSON export, no horizontal page overflow, zero page errors and zero external app HTTP requests |
+| Full v2 read-only plan | [PR #2](https://github.com/Yusuf-Kalkan/soyacak/pull/2): AWS 0 added, 3 in-place updates, 0 destroyed; Azure no infrastructure changes ([CI](https://github.com/Yusuf-Kalkan/soyacak/actions/runs/51988765468)) |
+| CSV-only fallback plan | [PR #3](https://github.com/Yusuf-Kalkan/soyacak/pull/3): AWS 0 added, 2 existing Lambda updates, 0 destroyed; Azure no infrastructure changes ([CI](https://github.com/Yusuf-Kalkan/soyacak/actions/runs/51990131035)) |
+| Original course deployment | [Historical main CI](https://github.com/Yusuf-Kalkan/soyacak/actions/runs/49182714000), AWS & Azure applies passed |
+| Live static portfolio demo | Public Azure isolated path; Chrome desktop/mobile CSV/JSON, comparison and export passed; no external app requests or page errors |
+| Live v2 authenticated end-to-end smoke | Check the authenticated root and deployment workflow separately; the synthetic preview is not a cloud smoke test |
+
+```bash
+# From the repository root. boto3 supplies mock contract test types only.
+python -m pip install boto3
+python -m unittest discover -s tests -v
+python scripts/generate_demo.py
+python backend/csv_profile.py frontend/public/sample-operations.csv
+cd frontend && npm ci && npm run build
+```
+
+### Optional browser smoke
+
+With a local Chrome/Chromium executable installed, run from `frontend` after the production build: `npm install --no-save --package-lock=false --ignore-scripts playwright-core`, then set `CHROMIUM_EXECUTABLE` to the browser executable (standard Windows Chrome is the default), and run `node portfolio-smoke.mjs`. It starts its own local test server, blocks external requests and captures synthetic screenshots.
+
+## Repository map
+
+- `backend/` — Python profiler, API and object-event worker.
+- `frontend/` — Vite/JavaScript dashboard and static synthetic fixtures.
+- `infra/aws/`, `infra/azure/` — cloud architecture as code.
+- `infra/*-state/`, `infra/*-oidc/` — state backends and scoped CI identities.
+- `tests/` — deterministic profiler and mocked service contracts.
+- `scripts/generate_demo.py` — reproducible, offline fixture generator.
+
+## Cloud release boundary
+
+This branch intentionally defaults to the portfolio demo with no Microsoft identity, API endpoint or analytics configuration embedded. A future cloud release must set the non-secret build variables `VITE_ENTRA_TENANT_ID`, `VITE_ENTRA_CLIENT_ID`, `VITE_ENTRA_SCOPE`, and `VITE_API_URL` (optional `VITE_GA_MEASUREMENT_ID`). The GitHub publishing workflow uses repository variables for these values and refuses to publish an unintentionally demo-only build. Do not store AWS keys, OAuth tokens or private infrastructure state in source.
+
+The main workflow rejects Terraform creations, deletions, replacements and managed resource updates outside the reviewed v2 AWS Lambda/notification allowlist (Azure must be no-change). For intentional future infrastructure maintenance, review the new plan and update the gate in a separate approved PR, rather than bypassing it.
+
+Cloud deployment remains a separate, administrator-approved task: validate effective IAM/organization policy, review the Terraform plan, verify current budgets and subscription, then perform an authenticated smoke test with synthetic data. The original design uses signed URLs, tenant validation and scoped GitHub identities; it has not been independently certified for production security or load.
+
+The course planning estimate was about USD 1/week for small classroom usage before credits; this was an estimate, not a guaranteed bill. The static local preview requires no paid cloud resources. The live portfolio preview uses seven static files on the existing free-trial Azure storage account, with no new infrastructure.
+
+
+
