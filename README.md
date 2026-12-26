@@ -1,6 +1,6 @@
 # Soyacak
 
-Soyacak is a multi-cloud data quality workspace for small CSV and flat JSON datasets. It profiles structure, completeness, duplicate rows, inferred types, distinct counts, numeric distributions and IQR outliers. Signed-in users can reopen their recent reports, compare a baseline with another upload, and export a JSON quality report.
+Soyacak is a multi-cloud data quality workspace for small CSV datasets (JSON uploads are disabled in this release; JSON reports can still be exported). It profiles structure, completeness, duplicate rows, inferred types, distinct counts, numeric distributions and IQR outliers. Signed-in users can reopen their recent reports, compare a baseline with another upload, and export a JSON quality report.
 
 **v2 development branch:** The dashboard and new report schema are tested locally. The live Azure site continues to serve the deployed version until an approved merge and deployment; the v2 demo is not evidence of a live AWS upload.
 
@@ -21,10 +21,10 @@ flowchart TD
     API -->|"Read HMAC key"| SM["AWS Secrets Manager"]
     API -->|"Create upload record and query history"| DB["DynamoDB"]
     API -->|"Issue a short-lived upload URL"| UI
-    UI -->|"Upload CSV / JSON"| S3["Private AWS S3 bucket"]
+    UI -->|"Upload CSV"| S3["Private AWS S3 bucket"]
     S3 -->|"ObjectCreated event"| WORKER["Analysis Lambda"]
     WORKER -->|"Write quality report"| DB
-    UI -->|"csv_uploaded / json_uploaded"| GA["Google Analytics 4"]
+    UI -->|"csv_uploaded"| GA["Google Analytics 4"]
 ```
 
 | Component | Service and purpose |
@@ -32,11 +32,11 @@ flowchart TD
 | Web | Azure Blob static website serves the frontend from a public HTTPS address. |
 | Sign-in | Microsoft Entra issues a tenant-specific access token. API Gateway validates its signature, issuer, API audience and scope. |
 | API | An AWS Lambda returns upload URLs and retrieves records for the signed-in user. |
-| Files | A private S3 bucket receives CSV and JSON through short-lived, signed upload URLs. |
+| Files | A private S3 bucket receives CSV through short-lived, signed upload URLs. |
 | Analysis | A separate Lambda starts on S3 object creation and profiles the uploaded dataset. |
 | Results | DynamoDB stores processing status and column summaries. |
 | Secrets | AWS Secrets Manager holds the HMAC key used to derive user partition identifiers. |
-| Analytics | GA4 receives `csv_uploaded` or `json_uploaded` when the browser successfully uploads a file. |
+| Analytics | GA4 receives `csv_uploaded` when the browser successfully uploads a file. |
 | Delivery | Terraform provisions the infrastructure. GitHub Actions plans PRs and deploys from `main` using OIDC. |
 
 ## Local frontend
@@ -53,7 +53,7 @@ Open `http://localhost:5173/`. **Explore sample data** works without signing in 
 
 ### Supported inputs and reports
 
-- UTF-8 CSV with unique, non-empty headers and consistent fields; flat JSON arrays of objects, allowing missing keys and nulls. Nested JSON is rejected.
+- UTF-8 CSV with unique, non-empty headers and consistent fields; the separately tested offline parser also handles flat JSON arrays of objects, but online JSON uploads are not enabled in this release.
 - Up to 2 MiB, 100 columns, 100,000 rows, and 500,000 cells. These bounds limit Lambda memory/time and DynamoDB item size.
 - Version 2 keeps the original row/column/missing statistics and adds distinct counts, normalized duplicate-row counts, inferred types, median/quartiles, eight-bin numeric histograms and 1.5-IQR outlier counts. Older v1 reports remain readable; unavailable v2 metrics display as a dash.
 - Empty or whitespace-only text and JSON nulls count as missing; distinct and duplicates compare trimmed textual values (e.g., JSON numeric 1 and string "1" are equivalent). Numeric inference requires every non-empty value to parse as a bounded finite number. Reports do not contain raw categorical values or example rows.
