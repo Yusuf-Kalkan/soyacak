@@ -4,7 +4,7 @@
 
 A serverless data-quality workspace for ingesting small datasets, finding completeness and consistency problems, and comparing dataset versions. The original course submission connected an Azure-hosted frontend to AWS analysis services; this **v2 portfolio branch** extends that system with a richer, responsive quality dashboard and a reproducible synthetic demonstration.
 
-> **Portfolio preview:** v2 has not been deployed to the original cloud environment. It is validated through local tests, synthetic browser checks and read-only Terraform plans. The credential-free demo uses precomputed reports; it does not simulate an actual cloud upload, authenticate users, or send analytics.
+> **[Open the live portfolio demo](https://dvweb29d41fe2adb1c6ec.z1.web.core.windows.net/portfolio/index.html?demo=1)** — public, credential-free synthetic preview served from the existing Azure static site under an isolated path. The full authenticated AWS/Azure v2 pipeline has **not** been deployed. The demo uses precomputed reports; it does not simulate an actual cloud upload, authenticate users, or send analytics. The original course site remains unchanged.
 
 ## See it locally — no cloud account required
 
@@ -75,7 +75,7 @@ flowchart LR
 
 **Original deployment:** Azure Blob static site, Entra sign-in, AWS API Gateway, two Lambda functions, private S3, DynamoDB and Secrets Manager. The course version handled CSV upload/analysis, history and GA4 events. GitHub OIDC federated identities delivered the infrastructure and website. The original main-branch workflow's AWS and Azure apply completed successfully on 14 Dec 2026.
 
-**v2 additions:** CSV and flat JSON profiling, duplicate/distinct counts, type inference, bounded numeric summaries (median, quartiles, histograms and 1.5-IQR outliers), completeness metrics, baseline comparison, searchable columns and versioned JSON report export. The new demo is independent of cloud services. Local mode never initializes sign-in or telemetry unless explicitly configured for a cloud build.
+**v2 additions:** CSV and flat JSON profiling, duplicate/distinct counts, type inference, bounded numeric summaries (median, quartiles, histograms and 1.5-IQR outliers), completeness metrics, baseline comparison, searchable columns and versioned JSON report export. The new demo is independent of authentication and processing services; its public preview uses static Azure Blob hosting. Local mode never initializes sign-in or telemetry unless explicitly configured for a cloud build.
 
 ## Engineering choices
 
@@ -95,7 +95,8 @@ flowchart LR
 | Full v2 read-only plan | [PR #2](https://github.com/Yusuf-Kalkan/soyacak/pull/2): AWS 0 added, 3 in-place updates, 0 destroyed; Azure no infrastructure changes ([CI](https://github.com/Yusuf-Kalkan/soyacak/actions/runs/51988765468)) |
 | CSV-only fallback plan | [PR #3](https://github.com/Yusuf-Kalkan/soyacak/pull/3): AWS 0 added, 2 existing Lambda updates, 0 destroyed; Azure no infrastructure changes ([CI](https://github.com/Yusuf-Kalkan/soyacak/actions/runs/51990131035)) |
 | Original course deployment | [Historical main CI](https://github.com/Yusuf-Kalkan/soyacak/actions/runs/49182714000), AWS & Azure applies passed |
-| Live v2 authenticated end-to-end smoke | Not performed; no claim of a production v2 release |
+| Live static portfolio demo | Public Azure isolated path; Chrome desktop/mobile CSV/JSON, comparison and export passed; no external app requests or page errors |
+| Live v2 authenticated end-to-end smoke | Not performed; no claim of a production v2 pipeline release |
 
 ```bash
 # From the repository root. boto3 supplies mock contract test types only.
@@ -125,5 +126,5 @@ This branch intentionally defaults to the portfolio demo with no Microsoft ident
 
 Cloud deployment remains a separate, administrator-approved task: validate effective IAM/organization policy, review the Terraform plan, verify current budgets and subscription, then perform an authenticated smoke test with synthetic data. The original design uses signed URLs, tenant validation and scoped GitHub identities; it has not been independently certified for production security or load.
 
-The course planning estimate was about USD 1/week for small classroom usage before credits; this was an estimate, not a guaranteed bill. The static local preview requires no paid cloud resources.
+The course planning estimate was about USD 1/week for small classroom usage before credits; this was an estimate, not a guaranteed bill. The static local preview requires no paid cloud resources. The live portfolio preview uses seven static files on the existing free-trial Azure storage account, with no new infrastructure.
 
