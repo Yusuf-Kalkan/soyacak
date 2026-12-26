@@ -82,6 +82,7 @@ jobs:
         if: github.event_name == 'push'
         run: |
           terraform plan -input=false -out=deploy.tfplan
+          terraform show -json deploy.tfplan | python ../../scripts/verify_release_plan.py aws
           terraform apply -input=false deploy.tfplan
 
   azure:
@@ -123,6 +124,7 @@ jobs:
         id: deploy
         run: |
           terraform plan -input=false -out=deploy.tfplan
+          terraform show -json deploy.tfplan | python ../../scripts/verify_release_plan.py azure
           terraform apply -input=false deploy.tfplan
           echo "storage_account=$(terraform output -raw web_storage_account)" >> "$GITHUB_OUTPUT"
       - name: Sign in to Azure CLI with GitHub OIDC
@@ -154,3 +156,4 @@ jobs:
           npm run build
           az storage blob upload-batch --account-name "$STORAGE_ACCOUNT" \
             --destination '$web' --source dist --auth-mode login --overwrite true --only-show-errors
+

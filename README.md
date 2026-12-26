@@ -91,7 +91,7 @@ flowchart LR
 
 | Check | Result |
 | --- | --- |
-| Python unit and mocked cloud-handler contracts | 15 passed, including CSV/JSON, fixture reproducibility, malformed input, bounded reports, tenant/owner scope and replay |
+| Python unit and mocked cloud-handler contracts | 20 tests, including release gate, CSV/JSON, fixture reproducibility, malformed input, bounded reports, tenant/owner scope and replay |
 | Frontend | Vite production build passed ([portfolio CI](https://github.com/Yusuf-Kalkan/soyacak/actions/runs/51991147381)) |
 | Local browser smoke | Chrome desktop and mobile: keyboard-accessible landing and findings-to-column navigation, CSV/JSON profiles, baseline comparison, JSON export, no horizontal page overflow, zero page errors and zero external app HTTP requests |
 | Full v2 read-only plan | [PR #2](https://github.com/Yusuf-Kalkan/soyacak/pull/2): AWS 0 added, 3 in-place updates, 0 destroyed; Azure no infrastructure changes ([CI](https://github.com/Yusuf-Kalkan/soyacak/actions/runs/51988765468)) |
@@ -126,8 +126,11 @@ With a local Chrome/Chromium executable installed, run from `frontend` after the
 
 This branch intentionally defaults to the portfolio demo with no Microsoft identity, API endpoint or analytics configuration embedded. A future cloud release must set the non-secret build variables `VITE_ENTRA_TENANT_ID`, `VITE_ENTRA_CLIENT_ID`, `VITE_ENTRA_SCOPE`, and `VITE_API_URL` (optional `VITE_GA_MEASUREMENT_ID`). The GitHub publishing workflow uses repository variables for these values and refuses to publish an unintentionally demo-only build. Do not store AWS keys, OAuth tokens or private infrastructure state in source.
 
+The main workflow rejects Terraform creations, deletions, replacements and managed resource updates outside the reviewed v2 AWS Lambda/notification allowlist (Azure must be no-change). For intentional future infrastructure maintenance, review the new plan and update the gate in a separate approved PR, rather than bypassing it.
+
 Cloud deployment remains a separate, administrator-approved task: validate effective IAM/organization policy, review the Terraform plan, verify current budgets and subscription, then perform an authenticated smoke test with synthetic data. The original design uses signed URLs, tenant validation and scoped GitHub identities; it has not been independently certified for production security or load.
 
 The course planning estimate was about USD 1/week for small classroom usage before credits; this was an estimate, not a guaranteed bill. The static local preview requires no paid cloud resources. The live portfolio preview uses seven static files on the existing free-trial Azure storage account, with no new infrastructure.
+
 
 
