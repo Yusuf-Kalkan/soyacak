@@ -1,77 +1,75 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#153a36">
-    <title>Soyacak · CSV analysis</title>
-  </head>
-  <body>
-    <header class="topbar">
-      <div class="wrapper topbar-inner">
-        <a class="brand" href="/" lang="tr">Soyacak</a>
-        <div class="account">
-          <span id="account-name"></span>
-          <button class="button quiet" id="sign-out" hidden>Sign out</button>
-        </div>
-      </div>
-    </header>
-    <main class="wrapper">
-      <section class="intro">
-        <h1>CSV analysis</h1>
-        <p>Upload a dataset to see its size, missing values, and numeric summaries.</p>
-      </section>
-      <p class="notice" id="notice" role="status" aria-live="polite" hidden></p>
-      <section class="card sign-in-card" id="sign-in-panel">
-        <h2>Sign in to your workspace</h2>
-        <p>Use your Microsoft organization account to upload files and view your history.</p>
-        <button class="button primary" id="sign-in" disabled>Sign in with Microsoft</button>
-      </section>
-      <div class="workspace" id="workspace" hidden>
-        <div class="sidebar">
-          <section class="card">
-            <h2>Upload CSV</h2>
-            <form id="upload-form">
-              <label class="file-picker" for="csv-file">
-                <strong id="file-label">Choose a file</strong>
-                <span>UTF-8 CSV · up to 2 MiB</span>
-              </label>
-              <input id="csv-file" type="file" accept=".csv,text/csv" required>
-              <button id="upload-button" class="button primary wide" type="submit">Upload and analyze</button>
-            </form>
-            <a class="sample" href="/antalya-example.csv" download>Download an example CSV</a>
-          </section>
-          <section class="card">
-            <div class="section-head">
-              <h2>Upload history</h2>
-              <button id="refresh" class="button quiet">Refresh</button>
-            </div>
-            <ul id="history" class="history"></ul>
-          </section>
-        </div>
-        <section class="card results" aria-live="polite">
-          <div class="section-head">
-            <h2>Analysis result</h2>
-            <span class="status" id="result-status" hidden></span>
-          </div>
-          <p id="result-message">Upload a CSV or select a file from your history.</p>
-          <div id="result-data" hidden>
-            <dl class="metrics">
-              <div><dt>Rows</dt><dd id="rows"></dd></div>
-              <div><dt>Columns</dt><dd id="columns"></dd></div>
-              <div><dt>Missing cells</dt><dd id="missing"></dd></div>
-            </dl>
-            <div class="table-wrap">
-              <table>
-                <caption>Column summary</caption>
-                <thead><tr><th scope="col">Column</th><th scope="col">Missing</th><th scope="col">Min</th><th scope="col">Max</th><th scope="col">Mean</th></tr></thead>
-                <tbody id="stats"></tbody>
-              </table>
-            </div>
-          </div>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111e2f">
+  <title>Soyacak · Data quality workspace</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrapper topbar-inner">
+      <a class="brand" href="/" aria-label="Soyacak home"><span class="mark" aria-hidden="true">▥</span><span>Soyacak<small>DATA QUALITY</small></span></a>
+      <div class="account"><span class="environment" id="environment">AWS × Azure</span><span id="account-name"></span><button class="button quiet" id="sign-out" hidden>Sign out</button></div>
+    </div>
+  </header>
+  <main class="wrapper">
+    <section class="intro">
+      <div><span class="eyebrow">DATA OBSERVABILITY / WORKSPACE</span><h1>Discover what’s<br class="hero-break"> inside your data.</h1><p>Profile datasets, spot quality issues and compare versions in one workspace.</p></div>
+      <span class="architecture"><span class="cloud-dot"></span> Multi-cloud architecture <small>Azure · AWS</small></span>
+    </section>
+    <p class="notice" id="notice" role="status" aria-live="polite" hidden></p>
+    <section class="card sign-in-card" id="sign-in-panel">
+      <div><span class="eyebrow">GET STARTED</span><h2>Your data, your workspace.</h2><p>Sign in using your Microsoft organization account, or explore the dashboard with synthetic data. Demo mode does not upload or access any private data.</p></div>
+      <div class="actions"><button class="button primary" id="sign-in" disabled>Sign in with Microsoft</button><button class="button secondary" id="demo-button">Explore sample data →</button></div>
+    </section>
+    <div class="workspace" id="workspace" hidden>
+      <aside class="sidebar">
+        <section class="card mode-banner" id="demo-banner" hidden><strong>Sample workspace</strong><p>Only synthetic, precomputed data. Cloud uploads and account history are disabled.</p><button id="exit-demo" class="button secondary wide">Return to sign in</button></section>
+        <section class="card" id="upload-card">
+          <span class="eyebrow">01 / INGEST</span><h2>Upload dataset</h2>
+          <form id="upload-form">
+            <label class="file-picker" id="drop-zone" for="csv-file"><span class="upload-icon">↑</span><strong id="file-label">Choose or drop a file</strong><span>CSV only · up to 2 MiB</span><input id="csv-file" type="file" accept=".csv,text/csv" required></label>
+            <button id="upload-button" class="button primary wide" type="submit">Upload & analyze</button>
+          </form>
+          <a class="sample" href="/sample-operations.csv" download>↓ Download synthetic CSV</a>
         </section>
-      </div>
-    </main>
-    <script type="module" src="/src/main.js"></script>
-  </body>
+        <section class="card history-card">
+          <div class="section-head"><div><span class="eyebrow">02 / DATASETS</span><h2 id="history-title">Recent uploads</h2></div><button id="refresh" class="button icon" aria-label="Refresh uploads" title="Refresh uploads">↻</button></div>
+          <input type="search" id="history-search" placeholder="Search datasets..." aria-label="Search datasets">
+          <ul id="history" class="history"></ul>
+          <p class="hint" id="history-hint">Latest 50 uploads</p>
+        </section>
+      </aside>
+      <section class="card results">
+        <div class="section-head result-header"><div><span class="eyebrow">03 / QUALITY REPORT</span><h2>Dataset overview</h2></div><span class="status" id="result-status" hidden></span></div>
+        <p id="result-message" role="status">Upload a dataset or select a file from your history.</p>
+        <div id="result-data" hidden>
+          <div class="report-actions"><span id="report-version" class="hint"></span><div class="actions"><button id="pin-report" class="button secondary">Set as baseline</button><button id="download-report" class="button secondary">↓ Export JSON</button></div></div>
+          <dl class="metrics">
+            <div><dt>Rows</dt><dd id="rows"></dd><small>Records</small></div>
+            <div><dt>Columns</dt><dd id="columns"></dd><small>Fields</small></div>
+            <div><dt>Completeness</dt><dd id="completeness"></dd><small><span id="missing"></span> missing cells</small></div>
+            <div><dt>Duplicate rows</dt><dd id="duplicate-rows"></dd><small>Beyond first occurrence</small></div>
+          </dl>
+          <section class="subcard" id="compare-panel" hidden>
+            <div class="section-head"><div><span class="eyebrow">VERSION COMPARISON</span><h3 id="baseline-name"></h3></div><button class="button secondary" id="clear-baseline">Clear baseline</button></div>
+            <p class="hint" id="compare-hint"></p><div id="comparison" class="comparison"></div>
+          </section>
+          <div class="quality-grid">
+            <section class="subcard"><div class="section-head"><h3>Missing values</h3><span class="hint">By column</span></div><div id="missing-chart" class="bars"></div></section>
+            <section class="subcard"><div class="section-head"><h3>Numeric distribution</h3><span class="hint">Equal-width bins</span></div><label for="numeric-select" class="hint">Numeric field</label><select id="numeric-select" aria-label="Numeric field"></select><p id="distribution-empty" class="hint"></p><div id="distribution-chart" class="histogram" role="img" aria-label="Distribution"></div><div id="distribution-detail" class="distribution-detail"></div></section>
+          </div>
+          <section class="subcard table-card">
+            <div class="section-head"><div><h3>Column profiles</h3><p class="hint">Inferred types, distinct values and numeric statistics</p></div><input type="search" id="column-search" placeholder="Find column..." aria-label="Find column"></div>
+            <div class="table-wrap"><table><thead><tr><th scope="col">Column</th><th scope="col">Type</th><th scope="col">Missing</th><th scope="col">Distinct</th><th scope="col">Min</th><th scope="col">Max</th><th scope="col">Mean</th><th scope="col">Median</th><th scope="col">Outliers</th></tr></thead><tbody id="stats"></tbody></table></div>
+          </section>
+          <p class="hint methodology">Numeric statistics use finite numeric fields; outliers use the 1.5 × IQR heuristic. Blank / null values are missing. Duplicate and distinct counts use trimmed textual representations. These indicators are descriptive, not a guarantee of correctness.</p>
+        </div>
+      </section>
+    </div>
+    <footer>SOYACAK <span>Azure hosting & identity · AWS event-driven analysis</span></footer>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
 </html>

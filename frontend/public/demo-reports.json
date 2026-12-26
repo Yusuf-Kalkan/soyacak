@@ -1,0 +1,416 @@
+[
+  {
+    "upload_id": "sample-operations.csv",
+    "filename": "sample-operations.csv",
+    "status": "COMPLETED",
+    "profile": {
+      "schema_version": 2,
+      "format": "csv",
+      "rows": 101,
+      "columns": 6,
+      "missing": 8,
+      "duplicate_rows": 1,
+      "column_profiles": [
+        {
+          "name": "station_id",
+          "missing": 0,
+          "type": "text",
+          "distinct": 100,
+          "numeric": null
+        },
+        {
+          "name": "region",
+          "missing": 0,
+          "type": "text",
+          "distinct": 4,
+          "numeric": null
+        },
+        {
+          "name": "power_kw",
+          "missing": 0,
+          "type": "numeric",
+          "distinct": 5,
+          "numeric": {
+            "min": 50.0,
+            "max": 240.0,
+            "mean": 134.95049504950495,
+            "median": 120.0,
+            "q1": 50.0,
+            "q3": 180.0,
+            "outliers": 0,
+            "histogram": [
+              {
+                "lower": 50.0,
+                "upper": 73.75,
+                "count": 26
+              },
+              {
+                "lower": 73.75,
+                "upper": 97.5,
+                "count": 17
+              },
+              {
+                "lower": 97.5,
+                "upper": 121.25,
+                "count": 14
+              },
+              {
+                "lower": 121.25,
+                "upper": 145.0,
+                "count": 0
+              },
+              {
+                "lower": 145.0,
+                "upper": 168.75,
+                "count": 0
+              },
+              {
+                "lower": 168.75,
+                "upper": 192.5,
+                "count": 24
+              },
+              {
+                "lower": 192.5,
+                "upper": 216.25,
+                "count": 0
+              },
+              {
+                "lower": 216.25,
+                "upper": 240.0,
+                "count": 20
+              }
+            ]
+          }
+        },
+        {
+          "name": "daily_sessions",
+          "missing": 5,
+          "type": "numeric",
+          "distinct": 46,
+          "numeric": {
+            "min": 2.0,
+            "max": 450.0,
+            "mean": 29.385416666666668,
+            "median": 23.5,
+            "q1": 13.5,
+            "q3": 37.0,
+            "outliers": 1,
+            "histogram": [
+              {
+                "lower": 2.0,
+                "upper": 58.0,
+                "count": 95
+              },
+              {
+                "lower": 58.0,
+                "upper": 114.0,
+                "count": 0
+              },
+              {
+                "lower": 114.0,
+                "upper": 170.0,
+                "count": 0
+              },
+              {
+                "lower": 170.0,
+                "upper": 226.0,
+                "count": 0
+              },
+              {
+                "lower": 226.0,
+                "upper": 282.0,
+                "count": 0
+              },
+              {
+                "lower": 282.0,
+                "upper": 338.0,
+                "count": 0
+              },
+              {
+                "lower": 338.0,
+                "upper": 394.0,
+                "count": 0
+              },
+              {
+                "lower": 394.0,
+                "upper": 450.0,
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "name": "price_kwh",
+          "missing": 3,
+          "type": "numeric",
+          "distinct": 4,
+          "numeric": {
+            "min": 6.5,
+            "max": 9.0,
+            "mean": 7.7765306122448985,
+            "median": 8.1,
+            "q1": 7.2,
+            "q3": 8.1,
+            "outliers": 0,
+            "histogram": [
+              {
+                "lower": 6.5,
+                "upper": 6.8125,
+                "count": 17
+              },
+              {
+                "lower": 6.8125,
+                "upper": 7.125,
+                "count": 0
+              },
+              {
+                "lower": 7.125,
+                "upper": 7.4375,
+                "count": 26
+              },
+              {
+                "lower": 7.4375,
+                "upper": 7.75,
+                "count": 0
+              },
+              {
+                "lower": 7.75,
+                "upper": 8.0625,
+                "count": 0
+              },
+              {
+                "lower": 8.0625,
+                "upper": 8.375,
+                "count": 34
+              },
+              {
+                "lower": 8.375,
+                "upper": 8.6875,
+                "count": 0
+              },
+              {
+                "lower": 8.6875,
+                "upper": 9.0,
+                "count": 21
+              }
+            ]
+          }
+        },
+        {
+          "name": "operational",
+          "missing": 0,
+          "type": "boolean",
+          "distinct": 2,
+          "numeric": null
+        }
+      ]
+    }
+  },
+  {
+    "upload_id": "sample-operations-cleaned.csv",
+    "filename": "sample-operations-cleaned.csv",
+    "status": "COMPLETED",
+    "profile": {
+      "schema_version": 2,
+      "format": "csv",
+      "rows": 100,
+      "columns": 6,
+      "missing": 0,
+      "duplicate_rows": 0,
+      "column_profiles": [
+        {
+          "name": "station_id",
+          "missing": 0,
+          "type": "text",
+          "distinct": 100,
+          "numeric": null
+        },
+        {
+          "name": "region",
+          "missing": 0,
+          "type": "text",
+          "distinct": 4,
+          "numeric": null
+        },
+        {
+          "name": "power_kw",
+          "missing": 0,
+          "type": "numeric",
+          "distinct": 5,
+          "numeric": {
+            "min": 50.0,
+            "max": 240.0,
+            "mean": 135.4,
+            "median": 120.0,
+            "q1": 50.0,
+            "q3": 180.0,
+            "outliers": 0,
+            "histogram": [
+              {
+                "lower": 50.0,
+                "upper": 73.75,
+                "count": 26
+              },
+              {
+                "lower": 73.75,
+                "upper": 97.5,
+                "count": 16
+              },
+              {
+                "lower": 97.5,
+                "upper": 121.25,
+                "count": 14
+              },
+              {
+                "lower": 121.25,
+                "upper": 145.0,
+                "count": 0
+              },
+              {
+                "lower": 145.0,
+                "upper": 168.75,
+                "count": 0
+              },
+              {
+                "lower": 168.75,
+                "upper": 192.5,
+                "count": 24
+              },
+              {
+                "lower": 192.5,
+                "upper": 216.25,
+                "count": 0
+              },
+              {
+                "lower": 216.25,
+                "upper": 240.0,
+                "count": 20
+              }
+            ]
+          }
+        },
+        {
+          "name": "daily_sessions",
+          "missing": 0,
+          "type": "numeric",
+          "distinct": 47,
+          "numeric": {
+            "min": 2.0,
+            "max": 50.0,
+            "mean": 24.94,
+            "median": 23.5,
+            "q1": 11.75,
+            "q3": 37.0,
+            "outliers": 0,
+            "histogram": [
+              {
+                "lower": 2.0,
+                "upper": 8.0,
+                "count": 14
+              },
+              {
+                "lower": 8.0,
+                "upper": 14.0,
+                "count": 12
+              },
+              {
+                "lower": 14.0,
+                "upper": 20.0,
+                "count": 15
+              },
+              {
+                "lower": 20.0,
+                "upper": 26.0,
+                "count": 12
+              },
+              {
+                "lower": 26.0,
+                "upper": 32.0,
+                "count": 9
+              },
+              {
+                "lower": 32.0,
+                "upper": 38.0,
+                "count": 15
+              },
+              {
+                "lower": 38.0,
+                "upper": 44.0,
+                "count": 10
+              },
+              {
+                "lower": 44.0,
+                "upper": 50.0,
+                "count": 13
+              }
+            ]
+          }
+        },
+        {
+          "name": "price_kwh",
+          "missing": 0,
+          "type": "numeric",
+          "distinct": 4,
+          "numeric": {
+            "min": 6.5,
+            "max": 9.0,
+            "mean": 7.801,
+            "median": 8.1,
+            "q1": 7.2,
+            "q3": 8.1,
+            "outliers": 0,
+            "histogram": [
+              {
+                "lower": 6.5,
+                "upper": 6.8125,
+                "count": 17
+              },
+              {
+                "lower": 6.8125,
+                "upper": 7.125,
+                "count": 0
+              },
+              {
+                "lower": 7.125,
+                "upper": 7.4375,
+                "count": 26
+              },
+              {
+                "lower": 7.4375,
+                "upper": 7.75,
+                "count": 0
+              },
+              {
+                "lower": 7.75,
+                "upper": 8.0625,
+                "count": 0
+              },
+              {
+                "lower": 8.0625,
+                "upper": 8.375,
+                "count": 34
+              },
+              {
+                "lower": 8.375,
+                "upper": 8.6875,
+                "count": 0
+              },
+              {
+                "lower": 8.6875,
+                "upper": 9.0,
+                "count": 23
+              }
+            ]
+          }
+        },
+        {
+          "name": "operational",
+          "missing": 0,
+          "type": "boolean",
+          "distinct": 2,
+          "numeric": null
+        }
+      ]
+    }
+  }
+]
