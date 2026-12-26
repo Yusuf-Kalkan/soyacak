@@ -66,7 +66,8 @@ function setMode(next) {
   byId("sign-out").hidden = next !== "private";
   byId("history-title").textContent = next === "demo" ? "Sample datasets" : "Recent uploads";
   byId("account-name").textContent = next === "private" ? msal.getActiveAccount()?.name || "Signed in" : "";
-  byId("environment").textContent = next === "demo" ? "Synthetic demo" : cloudConfigured ? "AWS + Azure" : "Portfolio preview";
+  byId("environment").hidden = next !== "demo" && cloudConfigured;
+  byId("environment").textContent = next === "demo" ? "Synthetic demo" : cloudConfigured ? "" : "Portfolio preview";
   byId("history-search").value = "";
   byId("column-search").value = "";
   byId("history").replaceChildren();
@@ -459,6 +460,7 @@ async function start() {
   setupControls();
   if (!cloudConfigured) {
     byId("sign-in").hidden = true;
+    byId("environment").hidden = false;
     byId("environment").textContent = "Portfolio preview";
     byId("sign-in-panel").querySelector(".privacy-note").textContent = "Sample preview. No upload, sign-in or tracking.";
     if (new URLSearchParams(window.location.search).get("demo") === "1") await startDemo();
@@ -477,4 +479,5 @@ async function start() {
   await refreshHistory();
 }
 start().catch(handleError);
+
 
