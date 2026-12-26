@@ -52,8 +52,8 @@ class HandlerTests(unittest.TestCase):
         return {"Records": [{"eventTime":"2026-12-26T12:00:00Z", "s3":{
             "bucket":{"name":"test-bucket"}, "object":{"key":key,"size":size,"eTag":"xyz"}}}]}
 
-    def test_json_and_csv_uploads_signed_with_extension_and_length(self):
-        for filename in ("data.JSON", "data.csv"):
+    def test_csv_uploads_signed_with_extension_and_length(self):
+        for filename in ("data.CSV", "data.csv"):
             result = self.api.handler(self.event("POST /uploads", {"filename":filename,"size":22}), None)
             self.assertEqual(result["statusCode"], 201)
             params = self.api.s3.generate_presigned_url.call_args.kwargs["Params"]
@@ -63,7 +63,7 @@ class HandlerTests(unittest.TestCase):
             self.assertEqual(self.api.table.put_item.call_args.kwargs["Item"]["status"], "PENDING")
 
     def test_reject_invalid_uploads(self):
-        for body in ({"filename":"evil.exe","size":1}, {"filename":"../x.csv","size":1},
+        for body in ({"filename":"data.JSON","size":1}, {"filename":"data.json","size":22}, {"filename":"evil.exe","size":1}, {"filename":"../x.csv","size":1},
                      {"filename":"data.csv","size":0}, {"filename":"data.csv","size":2**21+1}):
             self.assertEqual(self.api.handler(self.event("POST /uploads", body), None)["statusCode"], 400)
         self.api.s3.generate_presigned_url.assert_not_called()
