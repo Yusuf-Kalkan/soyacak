@@ -148,10 +148,18 @@ resource "aws_lambda_permission" "uploads" {
 
 resource "aws_s3_bucket_notification" "uploads" {
   bucket = aws_s3_bucket.uploads.id
+  # CSV and JSON have disjoint suffixes; avoid invoking on other objects.
   lambda_function {
     lambda_function_arn = aws_lambda_function.worker.arn
     events              = ["s3:ObjectCreated:*"]
     filter_prefix       = "uploads/"
+    filter_suffix       = ".csv"
+  }
+  lambda_function {
+    lambda_function_arn = aws_lambda_function.worker.arn
+    events              = ["s3:ObjectCreated:*"]
+    filter_prefix       = "uploads/"
+    filter_suffix       = ".json"
   }
   depends_on = [aws_lambda_permission.uploads]
 }
