@@ -315,8 +315,8 @@ async function submitUpload(event) {
   if (mode !== "private") return;
   const fileInput = byId("csv-file");
   const file = fileInput.files[0];
-  if (!file || !/\.(csv|json)$/i.test(file.name) || file.size < 1 || file.size > maxBytes) {
-    showNotice("Choose a non-empty .csv or .json file up to 2 MiB.", true);
+  if (!file || !/\.csv$/i.test(file.name) || file.size < 1 || file.size > maxBytes) {
+    showNotice("Choose a non-empty .csv file up to 2 MiB. JSON uploads are not enabled.", true);
     return;
   }
   const button = byId("upload-button");
@@ -329,7 +329,7 @@ async function submitUpload(event) {
     try { put = await fetch(upload.url, { method: "PUT", headers: upload.headers, body: file }); }
     catch { throw new Error("The browser could not send the file to storage. Please retry the upload."); }
     if (!put.ok) throw new Error(`Storage rejected the upload (${put.status}).`);
-    window.gtag?.("event", /\.csv$/i.test(file.name) ? "csv_uploaded" : "json_uploaded");
+    window.gtag?.("event", "csv_uploaded");
     fileInput.value = "";
     byId("file-label").textContent = "Choose or drop a file";
     showNotice("File uploaded. Waiting for the analysis…");
