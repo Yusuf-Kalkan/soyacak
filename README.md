@@ -30,7 +30,8 @@ All screenshots below are from the credential-free synthetic demo, captured in a
 ![Desktop baseline comparison](portfolio-evidence/desktop-comparison.png)
 
 [Desktop JSON sample](portfolio-evidence/desktop-json.png) · [Mobile CSV](portfolio-evidence/mobile-csv.png) · [Mobile comparison](portfolio-evidence/mobile-comparison.png) · [Mobile JSON](portfolio-evidence/mobile-json.png)
-\n## Why this matters
+
+## Why this matters
 
 A dataset can arrive successfully while still being unsuitable for analysis. The workspace makes quality visible before downstream reporting or modelling by surfacing missing values, duplicate rows, inferred column types, numeric distributions and outliers. A user can compare schema and quality changes after a cleaning step rather than inspecting raw records manually.
 
@@ -89,7 +90,7 @@ flowchart LR
 | Check | Result |
 | --- | --- |
 | Python unit and mocked cloud-handler contracts | 15 passed, including CSV/JSON, fixture reproducibility, malformed input, bounded reports, tenant/owner scope and replay |
-| Frontend | Vite production build passed |
+| Frontend | Vite production build passed ([portfolio CI](https://github.com/Yusuf-Kalkan/soyacak/actions/runs/51991147381)) |
 | Local browser smoke | Chrome desktop and mobile: CSV/JSON navigation, baseline comparison, JSON export, no horizontal page overflow, zero page errors and zero external app HTTP requests |
 | Full v2 read-only plan | [PR #2](https://github.com/Yusuf-Kalkan/soyacak/pull/2): AWS 0 added, 3 in-place updates, 0 destroyed; Azure no infrastructure changes ([CI](https://github.com/Yusuf-Kalkan/soyacak/actions/runs/51988765468)) |
 | CSV-only fallback plan | [PR #3](https://github.com/Yusuf-Kalkan/soyacak/pull/3): AWS 0 added, 2 existing Lambda updates, 0 destroyed; Azure no infrastructure changes ([CI](https://github.com/Yusuf-Kalkan/soyacak/actions/runs/51990131035)) |
@@ -107,7 +108,7 @@ cd frontend && npm ci && npm run build
 
 ### Optional browser smoke
 
-With a local Chrome/Chromium executable installed, run from frontend after the production build: npm install --no-save --package-lock=false --ignore-scripts playwright-core, then set CHROMIUM_EXECUTABLE to the browser executable (standard Windows Chrome is the default), and run node portfolio-smoke.mjs. It starts its own local test server, blocks external requests and captures synthetic screenshots.
+With a local Chrome/Chromium executable installed, run from `frontend` after the production build: `npm install --no-save --package-lock=false --ignore-scripts playwright-core`, then set `CHROMIUM_EXECUTABLE` to the browser executable (standard Windows Chrome is the default), and run `node portfolio-smoke.mjs`. It starts its own local test server, blocks external requests and captures synthetic screenshots.
 
 ## Repository map
 
