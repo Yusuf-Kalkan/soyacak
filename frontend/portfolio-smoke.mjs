@@ -21,14 +21,26 @@ try {
   const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,acceptDownloads:true});
   page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',r=>{const url=r.request().url();if(url.startsWith(base)||url.startsWith('blob:'))return r.continue();external.push(new URL(url).hostname);return r.abort()});
-  await page.goto(base+'/?demo=1',{waitUntil:'networkidle'});
+  await page.goto(base+'/',{waitUntil:'networkidle'});
+  assert(await page.getByRole('heading',{name:/Know your data/}).isVisible());
+  assert(await page.locator('#sign-in').isHidden());
+  await page.screenshot({path:path.join(out,name+'-landing.png'),fullPage:true});
+  await page.locator('#demo-button').focus();await page.keyboard.press('Enter');
   await page.locator('#result-data').waitFor({state:'visible'});
   assert(await page.locator('#sign-in').isHidden());
   assert(await page.getByText('sample-operations.csv',{exact:true}).count()>0);
   assert(await page.evaluate(()=>document.body.scrollWidth<=window.innerWidth+1));
+  assert((await page.locator('#finding-title').innerText()).includes('2 fields'));
+  await page.getByRole('button',{name:'Inspect flagged field daily_sessions'}).focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await page.locator('#column-search').inputValue(),'daily_sessions');
+  assert.equal(await page.locator('#numeric-select').inputValue(),'daily_sessions');
+  assert.equal(await page.locator('#stats tr').count(),1);
+  await page.locator('#clear-column').click();assert.equal(await page.locator('#stats tr').count(),6);
   if(name==='mobile') await page.locator('#result-data').scrollIntoViewIfNeeded(); await page.screenshot({path:path.join(out,name+'-csv.png'),fullPage:name==='desktop'});
   await page.locator('#pin-report').click();
   await page.locator('#history button').filter({hasText:'sample-operations-cleaned.csv'}).first().click();
+  assert((await page.locator('#comparison').innerText()).includes('+1.32 pp'));
   await page.locator('#result-data').waitFor({state:'visible'});
   if(name==='mobile') await page.locator('#result-data').scrollIntoViewIfNeeded(); await page.screenshot({path:path.join(out,name+'-comparison.png'),fullPage:name==='desktop'});
   await page.locator('#history button').filter({hasText:'sample-latency.json'}).first().click();
@@ -38,7 +50,8 @@ try {
   await page.close();
  }
  assert.equal(errors.length,0);assert.equal(external.length,0);
- console.log('PASS desktop/mobile CSV and JSON, baseline comparison, export, no horizontal overflow, zero external app requests, zero page errors. Six screenshots.');
+ console.log('PASS desktop/mobile CSV and JSON, baseline comparison, export, no horizontal overflow, zero external app requests, zero page errors. Eight screenshots; keyboard findings/evidence interaction verified.');
 }finally{await browser.close();server.close();}
+
 
 

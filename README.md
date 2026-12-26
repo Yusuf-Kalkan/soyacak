@@ -4,7 +4,7 @@
 
 A serverless data-quality workspace for ingesting small datasets, finding completeness and consistency problems, and comparing dataset versions. The original course submission connected an Azure-hosted frontend to AWS analysis services; this **v2 portfolio branch** extends that system with a richer, responsive quality dashboard and a reproducible synthetic demonstration.
 
-> **[Open the live portfolio demo](https://dvweb29d41fe2adb1c6ec.z1.web.core.windows.net/portfolio/index.html?demo=1)** — public, credential-free synthetic preview served from the existing Azure static site under an isolated path. The full authenticated AWS/Azure v2 pipeline has **not** been deployed. The demo uses precomputed reports; it does not simulate an actual cloud upload, authenticate users, or send analytics. The original course site remains unchanged. The hosted preview depends on the existing 30-day Azure free trial (expected credit window through approximately 11 Jan 2027; exact availability may vary). If the URL stops responding, the local demo instructions below remain usable. The live preview does not connect to the AWS backend.
+> **[Open the live portfolio demo](https://dvweb29d41fe2adb1c6ec.z1.web.core.windows.net/portfolio/index.html?demo=1)** — public, credential-free synthetic preview served from the existing Azure static site under an isolated path. The authenticated root app and its AWS processing path are separate from this synthetic preview; release status is recorded in GitHub Actions. The demo uses precomputed reports; it does not simulate an actual cloud upload, authenticate users, or send analytics. The synthetic preview has its own isolated path and does not alter the authenticated root application. The hosted preview depends on the existing 30-day Azure free trial (expected credit window through approximately 11 Jan 2027; exact availability may vary). If the URL stops responding, the local demo instructions below remain usable. The live preview does not connect to the AWS backend.
 
 ## See it locally — no cloud account required
 
@@ -25,11 +25,13 @@ For a standalone offline preview, build once with `npm run build`, then from the
 
 All screenshots below are from the credential-free synthetic demo, captured in an isolated Chrome browser at 1440×1050 and 390×844 viewport sizes. The report is precomputed, not evidence of a live upload.
 
+![Product overview and sample report](portfolio-evidence/desktop-landing.png)
+
 ![Desktop quality dashboard](portfolio-evidence/desktop-csv.png)
 
 ![Desktop baseline comparison](portfolio-evidence/desktop-comparison.png)
 
-[Desktop JSON sample](portfolio-evidence/desktop-json.png) · [Mobile CSV](portfolio-evidence/mobile-csv.png) · [Mobile comparison](portfolio-evidence/mobile-comparison.png) · [Mobile JSON](portfolio-evidence/mobile-json.png)
+[Mobile overview](portfolio-evidence/mobile-landing.png) · [Desktop JSON sample](portfolio-evidence/desktop-json.png) · [Mobile CSV](portfolio-evidence/mobile-csv.png) · [Mobile comparison](portfolio-evidence/mobile-comparison.png) · [Mobile JSON](portfolio-evidence/mobile-json.png)
 
 ## Why this matters
 
@@ -91,12 +93,12 @@ flowchart LR
 | --- | --- |
 | Python unit and mocked cloud-handler contracts | 15 passed, including CSV/JSON, fixture reproducibility, malformed input, bounded reports, tenant/owner scope and replay |
 | Frontend | Vite production build passed ([portfolio CI](https://github.com/Yusuf-Kalkan/soyacak/actions/runs/51991147381)) |
-| Local browser smoke | Chrome desktop and mobile: CSV/JSON navigation, baseline comparison, JSON export, no horizontal page overflow, zero page errors and zero external app HTTP requests |
+| Local browser smoke | Chrome desktop and mobile: keyboard-accessible landing and findings-to-column navigation, CSV/JSON profiles, baseline comparison, JSON export, no horizontal page overflow, zero page errors and zero external app HTTP requests |
 | Full v2 read-only plan | [PR #2](https://github.com/Yusuf-Kalkan/soyacak/pull/2): AWS 0 added, 3 in-place updates, 0 destroyed; Azure no infrastructure changes ([CI](https://github.com/Yusuf-Kalkan/soyacak/actions/runs/51988765468)) |
 | CSV-only fallback plan | [PR #3](https://github.com/Yusuf-Kalkan/soyacak/pull/3): AWS 0 added, 2 existing Lambda updates, 0 destroyed; Azure no infrastructure changes ([CI](https://github.com/Yusuf-Kalkan/soyacak/actions/runs/51990131035)) |
 | Original course deployment | [Historical main CI](https://github.com/Yusuf-Kalkan/soyacak/actions/runs/49182714000), AWS & Azure applies passed |
 | Live static portfolio demo | Public Azure isolated path; Chrome desktop/mobile CSV/JSON, comparison and export passed; no external app requests or page errors |
-| Live v2 authenticated end-to-end smoke | Not performed; no claim of a production v2 pipeline release |
+| Live v2 authenticated end-to-end smoke | Check the authenticated root and deployment workflow separately; the synthetic preview is not a cloud smoke test |
 
 ```bash
 # From the repository root. boto3 supplies mock contract test types only.
@@ -127,4 +129,5 @@ This branch intentionally defaults to the portfolio demo with no Microsoft ident
 Cloud deployment remains a separate, administrator-approved task: validate effective IAM/organization policy, review the Terraform plan, verify current budgets and subscription, then perform an authenticated smoke test with synthetic data. The original design uses signed URLs, tenant validation and scoped GitHub identities; it has not been independently certified for production security or load.
 
 The course planning estimate was about USD 1/week for small classroom usage before credits; this was an estimate, not a guaranteed bill. The static local preview requires no paid cloud resources. The live portfolio preview uses seven static files on the existing free-trial Azure storage account, with no new infrastructure.
+
 

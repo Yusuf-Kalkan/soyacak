@@ -54,6 +54,9 @@ async function api(path, options = {}) {
 
 function setMode(next) {
   mode = next;
+  document.body.dataset.mode = next;
+  byId("workflow-nav").hidden = next !== "signed-out";
+  byId("workspace-description").textContent = next === "demo" ? "Explore three reproducible sample profiles." : "Upload datasets and inspect your private reports.";
   generation += 1;
   activeUpload = activeItem = baseline = undefined;
   historyItems = [];
@@ -66,7 +69,7 @@ function setMode(next) {
   byId("history-title").textContent = next === "demo" ? "Sample datasets" : "Recent uploads";
   byId("history-hint").textContent = next === "demo" ? "Generated sample data only" : "Latest 50 uploads";
   byId("account-name").textContent = next === "private" ? msal.getActiveAccount()?.name || "Signed in" : "";
-  byId("environment").textContent = next === "demo" ? "Synthetic demo" : "AWS × Azure";
+  byId("environment").textContent = next === "demo" ? "Synthetic demo" : cloudConfigured ? "AWS + Azure" : "Portfolio preview";
   byId("history-search").value = "";
   byId("column-search").value = "";
   byId("history").replaceChildren();
@@ -126,6 +129,49 @@ async function refreshHistory() {
   renderHistory();
 }
 
+function inspectColumn(name, scroll = true) {
+  byId("column-search").value = name;
+  const profile = activeItem?.profile;
+  if (!profile) return;
+  renderTable(profile);
+  const select = byId("numeric-select");
+  if ([...select.options].some(o => o.value === name)) {
+    select.value = name;
+    renderDistribution();
+  }
+  byId("column-search").focus({preventScroll:true});
+  if (scroll) byId("column-evidence").scrollIntoView({block:"start"});
+}
+
+function renderFindings(profile) {
+  const missing = profile.missing ?? 0;
+  const duplicates = profile.duplicate_rows;
+  const profiledNumeric = profile.column_profiles.filter(c => c.numeric?.outliers != null);
+  const outliers = profiledNumeric.reduce((n,c) => n + c.numeric.outliers, 0);
+  const flagged = profile.column_profiles.filter(c => c.missing > 0 || (c.numeric?.outliers ?? 0) > 0)
+    .sort((a,b) => (b.missing + (b.numeric?.outliers ?? 0)) - (a.missing + (a.numeric?.outliers ?? 0)));
+  const clean = missing === 0 && (duplicates ?? 0) === 0 && outliers === 0;
+  byId("findings").dataset.clean = String(clean);
+  byId("finding-title").textContent = clean ? "No issues in available checks" : flagged.length
+    ? `${fmt(flagged.length)} field${flagged.length === 1 ? "" : "s"} flagged for review`
+    : "Duplicate records flagged";
+  const details = [`${fmt(missing)} missing cell${missing === 1 ? "" : "s"}`];
+  if (duplicates != null) details.push(`${fmt(duplicates)} duplicate row${duplicates === 1 ? "" : "s"}`);
+  if (profiledNumeric.length) details.push(`${fmt(outliers)} numeric outlier${outliers === 1 ? "" : "s"}`);
+  byId("finding-description").textContent = details.join(" · ") + ". " + (flagged.length
+    ? "Choose a flagged field to inspect its evidence." : "These checks do not establish correctness.");
+  const actions = byId("finding-actions");
+  actions.replaceChildren();
+  for (const column of flagged.slice(0, 4)) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = column.name + " ↘";
+    button.setAttribute("aria-label", "Inspect flagged field " + column.name);
+    button.addEventListener("click", () => inspectColumn(column.name));
+    actions.append(button);
+  }
+}
+
 function renderTable(profile) {
   const stats = byId("stats");
   const needle = byId("column-search").value.trim().toLowerCase();
@@ -134,7 +180,13 @@ function renderTable(profile) {
     const row = document.createElement("tr");
     const name = document.createElement("th");
     name.scope = "row";
-    name.textContent = column.name;
+    const link = document.createElement("button");
+    link.className = "field-link";
+    link.type = "button";
+    link.textContent = column.name;
+    link.setAttribute("aria-label", "Inspect field " + column.name);
+    link.addEventListener("click", () => inspectColumn(column.name, false));
+    name.append(link);
     row.append(name);
     const type = document.createElement("td");
     const badge = document.createElement("span");
@@ -143,12 +195,18 @@ function renderTable(profile) {
     badge.textContent = badge.dataset.type;
     type.append(badge);
     row.append(type);
-    for (const number of [column.missing, column.distinct, column.numeric?.min, column.numeric?.max, column.numeric?.mean, column.numeric?.median, column.numeric?.outliers]) {
+    for (const [index, number] of [column.missing, column.distinct, column.numeric?.min, column.numeric?.max, column.numeric?.mean, column.numeric?.median, column.numeric?.outliers].entries()) {
       const cell = document.createElement("td");
       cell.textContent = fmt(number);
+      if ((index === 0 || index === 6) && number > 0) cell.dataset.issue = "true";
       row.append(cell);
     }
     stats.append(row);
+  }
+  if (!stats.children.length) {
+    const row = document.createElement("tr"), cell = document.createElement("td");
+    cell.colSpan = 9; cell.className = "empty-row"; cell.textContent = "No matching fields.";
+    row.append(cell); stats.append(row);
   }
 }
 
@@ -158,8 +216,11 @@ function renderMissing(profile) {
   const columns = [...profile.column_profiles].sort((a,b) => b.missing - a.missing);
   for (const column of columns) {
     const percentage = profile.rows ? 100 * column.missing / profile.rows : 0;
-    const item = document.createElement("div");
+    const item = document.createElement("button");
     item.className = "bar-item";
+    item.type = "button";
+    item.setAttribute("aria-label", `Inspect ${column.name}: ${column.missing} missing cells`);
+    item.addEventListener("click", () => inspectColumn(column.name));
     const label = document.createElement("span");
     label.textContent = column.name;
     const track = document.createElement("div");
@@ -259,6 +320,7 @@ function renderResult(item) {
   byId("column-search").value = "";
   renderTable(profile);
   renderMissing(profile);
+  renderFindings(profile);
   const select = byId("numeric-select");
   select.replaceChildren();
   for (const column of profile.column_profiles.filter(c => c.numeric?.histogram?.length)) {
@@ -366,6 +428,11 @@ function setupControls() {
   byId("upload-form").addEventListener("submit", submitUpload);
   byId("history-search").addEventListener("input", renderHistory);
   byId("column-search").addEventListener("input", () => { if (activeItem?.profile) renderTable(activeItem.profile); });
+  byId("clear-column").addEventListener("click", () => {
+    byId("column-search").value = "";
+    if (activeItem?.profile) renderTable(activeItem.profile);
+    byId("column-search").focus();
+  });
   byId("numeric-select").addEventListener("change", renderDistribution);
   byId("pin-report").addEventListener("click", () => { if (activeItem?.profile) { baseline = activeItem; renderComparison(); } });
   byId("clear-baseline").addEventListener("click", () => { baseline = undefined; renderComparison(); });
@@ -396,7 +463,8 @@ async function start() {
   setupControls();
   if (!cloudConfigured) {
     byId("sign-in").hidden = true;
-    byId("sign-in-panel").querySelector("p").textContent = "This credential-free portfolio build uses synthetic, precomputed datasets only. No cloud calls or analytics.";
+    byId("environment").textContent = "Portfolio preview";
+    byId("sign-in-panel").querySelector(".privacy-note").textContent = "Credential-free portfolio preview. Only synthetic datasets; no cloud calls or analytics.";
     if (new URLSearchParams(window.location.search).get("demo") === "1") await startDemo();
     return;
   }
@@ -406,9 +474,11 @@ async function start() {
   const account = response?.account ?? msal.getActiveAccount() ?? msal.getAllAccounts()[0];
   authReady = true;
   byId("sign-in").disabled = false;
+  if (!response && new URLSearchParams(window.location.search).get("demo") === "1") { await startDemo(); return; }
   if (!account || mode === "demo") return;
   msal.setActiveAccount(account);
   setMode("private");
   await refreshHistory();
 }
 start().catch(handleError);
+
