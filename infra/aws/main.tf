@@ -152,7 +152,6 @@ resource "aws_s3_bucket_notification" "uploads" {
     lambda_function_arn = aws_lambda_function.worker.arn
     events              = ["s3:ObjectCreated:*"]
     filter_prefix       = "uploads/"
-    filter_suffix       = ".csv"
   }
   depends_on = [aws_lambda_permission.uploads]
 }

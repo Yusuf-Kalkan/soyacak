@@ -1,4 +1,4 @@
-"""Handle S3 uploads and persist CSV summaries in DynamoDB."""
+"""Handle S3 uploads and persist dataset summaries in DynamoDB."""
 
 import json
 import logging
@@ -10,14 +10,14 @@ from urllib.parse import unquote_plus
 import boto3
 from botocore.exceptions import ClientError
 
-from csv_profile import CSVProfileError, MAX_FILE_BYTES, profile_csv
+from csv_profile import CSVProfileError, MAX_FILE_BYTES, profile_file
 
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 s3 = boto3.client("s3")
 dynamodb = boto3.client("dynamodb")
-UPLOAD_KEY = re.compile(r"uploads/([a-z0-9-]{1,64})/([a-f0-9]{32})\.csv")
+UPLOAD_KEY = re.compile(r"uploads/([a-z0-9-]{1,64})/([a-f0-9]{32})\.(csv|json)")
 
 
 def handler(event, context):
@@ -28,7 +28,7 @@ def handler(event, context):
         if bucket != os.environ["UPLOAD_BUCKET"] or match is None:
             continue
 
-        owner, upload_id = match.groups()
+        owner, upload_id, extension = match.groups()
         key = {"owner": {"S": owner}, "upload_id": {"S": upload_id}}
         try:
             if s3_object["size"] > MAX_FILE_BYTES:
@@ -37,7 +37,7 @@ def handler(event, context):
                 Bucket=bucket, Key=match[0], IfMatch='"' + s3_object["eTag"] + '"'
             )
             with closing(response["Body"]) as stream:
-                profile = profile_csv(stream.read(MAX_FILE_BYTES + 1))
+                profile = profile_file(stream.read(MAX_FILE_BYTES + 1), extension)
             status, field, payload = "COMPLETED", "profile_json", json.dumps(profile, allow_nan=False)
         except CSVProfileError as error:
             status, field, payload = "FAILED", "error_message", str(error)
@@ -51,7 +51,7 @@ def handler(event, context):
             dynamodb.update_item(
                 TableName=os.environ["UPLOADS_TABLE"],
                 Key=key,
-                ConditionExpression="attribute_not_exists(#status) OR #status = :pending",
+                ConditionExpression="#status = :pending",
                 UpdateExpression="SET #status = :status, #payload = :payload, processed_at = :time REMOVE expires_at",
                 ExpressionAttributeNames={"#status": "status", "#payload": field},
                 ExpressionAttributeValues={
