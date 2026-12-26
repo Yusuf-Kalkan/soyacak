@@ -412,5 +412,98 @@
         }
       ]
     }
+  },
+  {
+    "upload_id": "sample-latency.json",
+    "filename": "sample-latency.json",
+    "status": "COMPLETED",
+    "profile": {
+      "schema_version": 2,
+      "format": "json",
+      "rows": 9,
+      "columns": 4,
+      "missing": 2,
+      "duplicate_rows": 1,
+      "column_profiles": [
+        {
+          "name": "device_id",
+          "missing": 0,
+          "type": "text",
+          "distinct": 8,
+          "numeric": null
+        },
+        {
+          "name": "region",
+          "missing": 1,
+          "type": "text",
+          "distinct": 3,
+          "numeric": null
+        },
+        {
+          "name": "latency_ms",
+          "missing": 1,
+          "type": "numeric",
+          "distinct": 7,
+          "numeric": {
+            "min": 12.0,
+            "max": 400.0,
+            "mean": 64.5,
+            "median": 17.0,
+            "q1": 15.75,
+            "q3": 19.25,
+            "outliers": 1,
+            "histogram": [
+              {
+                "lower": 12.0,
+                "upper": 60.5,
+                "count": 7
+              },
+              {
+                "lower": 60.5,
+                "upper": 109.0,
+                "count": 0
+              },
+              {
+                "lower": 109.0,
+                "upper": 157.5,
+                "count": 0
+              },
+              {
+                "lower": 157.5,
+                "upper": 206.0,
+                "count": 0
+              },
+              {
+                "lower": 206.0,
+                "upper": 254.5,
+                "count": 0
+              },
+              {
+                "lower": 254.5,
+                "upper": 303.0,
+                "count": 0
+              },
+              {
+                "lower": 303.0,
+                "upper": 351.5,
+                "count": 0
+              },
+              {
+                "lower": 351.5,
+                "upper": 400.0,
+                "count": 1
+              }
+            ]
+          }
+        },
+        {
+          "name": "healthy",
+          "missing": 0,
+          "type": "boolean",
+          "distinct": 2,
+          "numeric": null
+        }
+      ]
+    }
   }
 ]
