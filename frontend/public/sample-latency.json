@@ -1,0 +1,55 @@
+[
+  {
+    "device_id": "DEMO-A",
+    "region": "North",
+    "latency_ms": 12,
+    "healthy": true
+  },
+  {
+    "device_id": "DEMO-B",
+    "region": "East",
+    "latency_ms": 16,
+    "healthy": true
+  },
+  {
+    "device_id": "DEMO-C",
+    "region": "North",
+    "latency_ms": null,
+    "healthy": false
+  },
+  {
+    "device_id": "DEMO-D",
+    "region": "West",
+    "latency_ms": 18,
+    "healthy": true
+  },
+  {
+    "device_id": "DEMO-E",
+    "region": "East",
+    "latency_ms": 15,
+    "healthy": true
+  },
+  {
+    "device_id": "DEMO-F",
+    "region": "West",
+    "latency_ms": 20,
+    "healthy": true
+  },
+  {
+    "device_id": "DEMO-G",
+    "region": "North",
+    "latency_ms": 400,
+    "healthy": false
+  },
+  {
+    "device_id": "DEMO-H",
+    "latency_ms": 19,
+    "healthy": true
+  },
+  {
+    "device_id": "DEMO-B",
+    "region": "East",
+    "latency_ms": 16,
+    "healthy": true
+  }
+]
