@@ -21,7 +21,16 @@ Open **http://localhost:5173/?demo=1**. Pick the original CSV, set it as the bas
 
 For a standalone offline preview, build once with `npm run build`, then from the frontend directory run `python -m http.server 8080 --directory dist` and open http://localhost:8080/?demo=1. No credentials or external requests are required at runtime.
 
-## Why this matters
+## Dashboard preview
+
+All screenshots below are from the credential-free synthetic demo, captured in an isolated Chrome browser at 1440×1050 and 390×844 viewport sizes. The report is precomputed, not evidence of a live upload.
+
+![Desktop quality dashboard](portfolio-evidence/desktop-csv.png)
+
+![Desktop baseline comparison](portfolio-evidence/desktop-comparison.png)
+
+[Desktop JSON sample](portfolio-evidence/desktop-json.png) · [Mobile CSV](portfolio-evidence/mobile-csv.png) · [Mobile comparison](portfolio-evidence/mobile-comparison.png) · [Mobile JSON](portfolio-evidence/mobile-json.png)
+\n## Why this matters
 
 A dataset can arrive successfully while still being unsuitable for analysis. The workspace makes quality visible before downstream reporting or modelling by surfacing missing values, duplicate rows, inferred column types, numeric distributions and outliers. A user can compare schema and quality changes after a cleaning step rather than inspecting raw records manually.
 
@@ -81,6 +90,7 @@ flowchart LR
 | --- | --- |
 | Python unit and mocked cloud-handler contracts | 15 passed, including CSV/JSON, fixture reproducibility, malformed input, bounded reports, tenant/owner scope and replay |
 | Frontend | Vite production build passed |
+| Local browser smoke | Chrome desktop and mobile: CSV/JSON navigation, baseline comparison, JSON export, no horizontal page overflow, zero page errors and zero external app HTTP requests |
 | Full v2 read-only plan | [PR #2](https://github.com/Yusuf-Kalkan/soyacak/pull/2): AWS 0 added, 3 in-place updates, 0 destroyed; Azure no infrastructure changes ([CI](https://github.com/Yusuf-Kalkan/soyacak/actions/runs/51988765468)) |
 | CSV-only fallback plan | [PR #3](https://github.com/Yusuf-Kalkan/soyacak/pull/3): AWS 0 added, 2 existing Lambda updates, 0 destroyed; Azure no infrastructure changes ([CI](https://github.com/Yusuf-Kalkan/soyacak/actions/runs/51990131035)) |
 | Original course deployment | [Historical main CI](https://github.com/Yusuf-Kalkan/soyacak/actions/runs/49182714000), AWS & Azure applies passed |
@@ -94,6 +104,10 @@ python scripts/generate_demo.py
 python backend/csv_profile.py frontend/public/sample-operations.csv
 cd frontend && npm ci && npm run build
 ```
+
+### Optional browser smoke
+
+With a local Chrome/Chromium executable installed, run from frontend after the production build: npm install --no-save --package-lock=false --ignore-scripts playwright-core, then set CHROMIUM_EXECUTABLE to the browser executable (standard Windows Chrome is the default), and run node portfolio-smoke.mjs. It starts its own local test server, blocks external requests and captures synthetic screenshots.
 
 ## Repository map
 
@@ -111,3 +125,4 @@ This branch intentionally defaults to the portfolio demo with no Microsoft ident
 Cloud deployment remains a separate, administrator-approved task: validate effective IAM/organization policy, review the Terraform plan, verify current budgets and subscription, then perform an authenticated smoke test with synthetic data. The original design uses signed URLs, tenant validation and scoped GitHub identities; it has not been independently certified for production security or load.
 
 The course planning estimate was about USD 1/week for small classroom usage before credits; this was an estimate, not a guaranteed bill. The static local preview requires no paid cloud resources.
+
