@@ -25,14 +25,14 @@
     </section>
     <div class="workspace" id="workspace" hidden>
       <aside class="sidebar">
-        <section class="card mode-banner" id="demo-banner" hidden><strong>Sample workspace</strong><p>Only synthetic, precomputed data. Cloud uploads and account history are disabled.</p><button id="exit-demo" class="button secondary wide">Return to sign in</button></section>
+        <section class="card mode-banner" id="demo-banner" hidden><strong>Sample workspace</strong><p>Only synthetic, precomputed data. Cloud uploads and account history are disabled.</p><p><a class="sample" href="./sample-operations.csv" download>↓ Sample CSV</a><br><a class="sample" href="./sample-latency.json" download>↓ Sample JSON</a></p><button id="exit-demo" class="button secondary wide">Return to sign in</button></section>
         <section class="card" id="upload-card">
           <span class="eyebrow">01 / INGEST</span><h2>Upload dataset</h2>
           <form id="upload-form">
             <label class="file-picker" id="drop-zone" for="csv-file"><span class="upload-icon">↑</span><strong id="file-label">Choose or drop a file</strong><span>CSV or flat JSON · up to 2 MiB</span><input id="csv-file" type="file" accept=".csv,.json,text/csv,application/json" required></label>
             <button id="upload-button" class="button primary wide" type="submit">Upload & analyze</button>
           </form>
-          <a class="sample" href="/sample-operations.csv" download>↓ Download synthetic CSV</a>
+          <a class="sample" href="./sample-operations.csv" download>↓ Download synthetic CSV</a>
         </section>
         <section class="card history-card">
           <div class="section-head"><div><span class="eyebrow">02 / DATASETS</span><h2 id="history-title">Recent uploads</h2></div><button id="refresh" class="button icon" aria-label="Refresh uploads" title="Refresh uploads">↻</button></div>
