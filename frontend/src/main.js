@@ -1,10 +1,12 @@
 import { InteractionRequiredAuthError, PublicClientApplication } from "@azure/msal-browser";
 import "./styles.css";
 
-const tenantId = "0139da49-1925-4bf8-959f-30ff0b79025d";
-const clientId = "3e0d6bf8-a4cc-41f1-b4fe-b54db3b1b235";
-const scope = "api://c26721d1-a28c-41e3-abd1-ff0dbb87c555/access_as_user";
-const apiUrl = (import.meta.env.VITE_API_URL || "https://wr41434sl0.execute-api.eu-north-1.amazonaws.com").replace(/\/$/, "");
+// No tenant-specific identifiers or endpoints are required for the portfolio demo.
+const tenantId = import.meta.env.VITE_ENTRA_TENANT_ID || "";
+const clientId = import.meta.env.VITE_ENTRA_CLIENT_ID || "";
+const scope = import.meta.env.VITE_ENTRA_SCOPE || "";
+const apiUrl = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+const cloudConfigured = Boolean(tenantId && clientId && scope && apiUrl);
 const maxBytes = 2 * 1024 * 1024;
 const format = new Intl.NumberFormat("en", { maximumSignificantDigits: 8 });
 const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" });
@@ -13,12 +15,12 @@ const statusLabels = { PENDING: "Processing", COMPLETED: "Completed", FAILED: "F
 const fmt = (value) => value == null ? "—" : format.format(value);
 const pct = (value) => value == null ? "—" : `${value.toFixed(1)}%`;
 const completeness = (p) => p.rows * p.columns ? 100 * (1 - p.missing / (p.rows * p.columns)) : null;
-const msal = new PublicClientApplication({
+const msal = cloudConfigured ? new PublicClientApplication({
   auth: { clientId, authority: `https://login.microsoftonline.com/${tenantId}`,
     redirectUri: `${window.location.origin}/`, postLogoutRedirectUri: `${window.location.origin}/`,
     navigateToLoginRequestUrl: false },
   cache: { cacheLocation: "sessionStorage" },
-});
+}) : null;
 
 let mode = "signed-out";
 let activeUpload;
@@ -298,7 +300,7 @@ async function openUpload(id) {
 }
 
 function setupAnalytics() {
-  const id = import.meta.env.VITE_GA_MEASUREMENT_ID || (import.meta.env.PROD ? "G-Z33R5DCMCV" : "");
+  const id = import.meta.env.VITE_GA_MEASUREMENT_ID || "";
   if (!/^G-[A-Z0-9]+$/.test(id ?? "")) return;
   window.dataLayer = window.dataLayer || [];
   window.gtag = function () { window.dataLayer.push(arguments); };
@@ -342,7 +344,7 @@ async function startDemo() {
   setMode("demo");
   const current = generation;
   try {
-    const response = await fetch("/demo-reports.json");
+    const response = await fetch(import.meta.env.BASE_URL + "demo-reports.json");
     if (!response.ok) throw new Error("Sample data could not be loaded.");
     const items = await response.json();
     if (mode !== "demo" || current !== generation) return;
@@ -392,6 +394,12 @@ function setupControls() {
 
 async function start() {
   setupControls();
+  if (!cloudConfigured) {
+    byId("sign-in").hidden = true;
+    byId("sign-in-panel").querySelector("p").textContent = "This credential-free portfolio build uses synthetic, precomputed datasets only. No cloud calls or analytics.";
+    if (new URLSearchParams(window.location.search).get("demo") === "1") await startDemo();
+    return;
+  }
   setupAnalytics();
   await msal.initialize();
   const response = await msal.handleRedirectPromise();
