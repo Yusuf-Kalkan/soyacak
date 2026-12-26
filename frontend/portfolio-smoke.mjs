@@ -22,7 +22,7 @@ try {
   page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',r=>{const url=r.request().url();if(url.startsWith(base)||url.startsWith('blob:'))return r.continue();external.push(new URL(url).hostname);return r.abort()});
   await page.goto(base+'/',{waitUntil:'networkidle'});
-  assert(await page.getByRole('heading',{name:/Know your data/}).isVisible());
+  assert(await page.getByRole('heading',{name:/Inspect your dataset/}).isVisible());
   assert(await page.locator('#sign-in').isHidden());
   await page.screenshot({path:path.join(out,name+'-landing.png'),fullPage:true});
   await page.locator('#demo-button').focus();await page.keyboard.press('Enter');

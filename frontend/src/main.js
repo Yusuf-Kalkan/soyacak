@@ -55,8 +55,6 @@ async function api(path, options = {}) {
 function setMode(next) {
   mode = next;
   document.body.dataset.mode = next;
-  byId("workflow-nav").hidden = next !== "signed-out";
-  byId("workspace-description").textContent = next === "demo" ? "Explore three reproducible sample profiles." : "Upload datasets and inspect your private reports.";
   generation += 1;
   activeUpload = activeItem = baseline = undefined;
   historyItems = [];
@@ -67,7 +65,6 @@ function setMode(next) {
   byId("refresh").hidden = next === "demo";
   byId("sign-out").hidden = next !== "private";
   byId("history-title").textContent = next === "demo" ? "Sample datasets" : "Recent uploads";
-  byId("history-hint").textContent = next === "demo" ? "Generated sample data only" : "Latest 50 uploads";
   byId("account-name").textContent = next === "private" ? msal.getActiveAccount()?.name || "Signed in" : "";
   byId("environment").textContent = next === "demo" ? "Synthetic demo" : cloudConfigured ? "AWS + Azure" : "Portfolio preview";
   byId("history-search").value = "";
@@ -111,7 +108,7 @@ function renderHistory() {
     details.textContent = item.created_at
       ? `${statusLabels[item.status] || item.status} · ${dateFormat.format(new Date(item.created_at))}`
       : statusLabels[item.status];
-    button.append(details);
+    if (mode !== "demo") button.append(details);
     button.addEventListener("click", () => {
       showNotice();
       openUpload(item.upload_id).catch(handleError);
@@ -153,13 +150,12 @@ function renderFindings(profile) {
   const clean = missing === 0 && (duplicates ?? 0) === 0 && outliers === 0;
   byId("findings").dataset.clean = String(clean);
   byId("finding-title").textContent = clean ? "No issues in available checks" : flagged.length
-    ? `${fmt(flagged.length)} field${flagged.length === 1 ? "" : "s"} flagged for review`
+    ? `${fmt(flagged.length)} field${flagged.length === 1 ? "" : "s"} to review`
     : "Duplicate records flagged";
   const details = [`${fmt(missing)} missing cell${missing === 1 ? "" : "s"}`];
   if (duplicates != null) details.push(`${fmt(duplicates)} duplicate row${duplicates === 1 ? "" : "s"}`);
   if (profiledNumeric.length) details.push(`${fmt(outliers)} numeric outlier${outliers === 1 ? "" : "s"}`);
-  byId("finding-description").textContent = details.join(" · ") + ". " + (flagged.length
-    ? "Choose a flagged field to inspect its evidence." : "These checks do not establish correctness.");
+  byId("finding-description").textContent = details.join(" · ");
   const actions = byId("finding-actions");
   actions.replaceChildren();
   for (const column of flagged.slice(0, 4)) {
@@ -270,7 +266,7 @@ function renderComparison() {
   if (!p || !b) return;
   byId("baseline-name").textContent = baseline.filename || "Baseline";
   const same = baseline.upload_id === activeItem.upload_id;
-  byId("compare-hint").textContent = same ? "Baseline saved. Select another dataset to compare." : "Current report minus baseline. Changes do not imply a causal relationship.";
+  byId("compare-hint").textContent = same ? "Select another dataset to compare." : "Current report vs. baseline.";
   const comparison = byId("comparison");
   comparison.replaceChildren();
   if (same) return;
@@ -316,7 +312,7 @@ function renderResult(item) {
   for (const key of ["rows","columns","missing"]) byId(key).textContent = fmt(profile[key]);
   byId("completeness").textContent = pct(completeness(profile));
   byId("duplicate-rows").textContent = fmt(profile.duplicate_rows);
-  byId("report-version").textContent = `Report v${profile.schema_version ?? 1} · ${(profile.format || "csv").toUpperCase()}`;
+  byId("report-version").textContent = `${(profile.format || "csv").toUpperCase()} · Report v${profile.schema_version ?? 1}`;
   byId("column-search").value = "";
   renderTable(profile);
   renderMissing(profile);
@@ -464,7 +460,7 @@ async function start() {
   if (!cloudConfigured) {
     byId("sign-in").hidden = true;
     byId("environment").textContent = "Portfolio preview";
-    byId("sign-in-panel").querySelector(".privacy-note").textContent = "Credential-free portfolio preview. Only synthetic datasets; no cloud calls or analytics.";
+    byId("sign-in-panel").querySelector(".privacy-note").textContent = "Sample preview. No upload, sign-in or tracking.";
     if (new URLSearchParams(window.location.search).get("demo") === "1") await startDemo();
     return;
   }
