@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Inspect and compare CSV and flat JSON files on your device.">
+  <title>Soyacak | File inspector</title>
+</head>
+<body class="inspector">
+  <a class="skip" href="#inspect-main">Skip to content</a>
+  <header class="topbar">
+    <div class="wrapper topbar-inner">
+      <a class="brand" href="./index.html" aria-label="Soyacak home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Soyacak</span></a>
+      <nav class="product-nav" aria-label="Product navigation"><a href="./index.html">Cloud workspace</a><a href="https://github.com/Yusuf-Kalkan/soyacak">Source code ↗</a></nav>
+    </div>
+  </header>
+  <main class="wrapper inspect-main" id="inspect-main">
+    <div class="inspect-intro" id="inspect-drop-zone">
+      <h1>Inspect a file</h1>
+      <p>Choose or drop a CSV or flat JSON file up to 2 MiB. Files are processed on this device.</p>
+      <div class="actions">
+        <button class="button primary" id="choose-file">Choose file</button>
+        <button class="button secondary" id="load-sample">Try sample files</button>
+      </div>
+      <input type="file" id="inspect-file" accept=".csv,.json,text/csv,application/json" hidden>
+    </div>
+    <p id="inspect-error" class="inspect-error" role="alert" hidden></p>
+    <section id="file-options" class="inspect-options" aria-label="File options" hidden>
+      <span id="filename" class="inspect-filename"></span>
+      <label for="separator">Delimiter
+        <select id="separator">
+          <option value="auto">Auto</option><option value=",">Comma</option><option value=";">Semicolon</option>
+          <option value="tab">Tab</option><option value="|">Pipe</option>
+        </select>
+      </label>
+      <label for="decimal-mark">Decimal mark
+        <select id="decimal-mark"><option value="dot">Dot (1.25)</option><option value="comma">Comma (1,25)</option></select>
+      </label>
+    </section>
+    <section id="workspace-report" hidden>
+      <dl class="inspect-metrics" id="summary" aria-label="Dataset summary"></dl>
+      <div class="inspect-grid">
+        <section class="data-panel" aria-labelledby="rows-heading">
+          <div class="panel-head">
+            <div><h2 id="rows-heading" tabindex="-1">Rows</h2><p id="row-status" role="status"></p></div>
+            <div class="actions"><button class="button quiet" id="clear-filter" hidden>Clear filter</button></div>
+          </div>
+          <div class="row-scroll" tabindex="0" aria-label="Dataset rows, scroll horizontally when needed">
+            <table id="data-table" class="inspect-table"><thead></thead><tbody></tbody></table>
+          </div>
+          <div class="pagination">
+            <button class="button secondary" id="previous-page">Previous</button>
+            <span id="page-status"></span>
+            <button class="button secondary" id="next-page">Next</button>
+          </div>
+        </section>
+        <aside class="inspect-detail">
+          <section class="data-panel" aria-labelledby="issues-heading">
+            <h2 id="issues-heading">Findings</h2>
+            <div id="issue-list" class="issue-list"></div>
+          </section>
+          <section class="data-panel" id="column-panel" aria-labelledby="column-heading">
+            <h2 id="column-heading">Column details</h2>
+            <label for="detail-column">Column</label>
+            <select id="detail-column"></select>
+            <label for="detail-type">Interpret as</label>
+            <select id="detail-type">
+              <option value="auto">Auto</option><option value="text">Text</option>
+              <option value="number">Number</option><option value="date">Date (YYYY-MM-DD)</option>
+              <option value="boolean">True / false</option>
+            </select>
+            <dl id="column-stats" class="column-stats"></dl>
+            <div id="column-distribution" hidden>
+              <h3>Distribution</h3>
+              <div id="column-bins" class="column-bins" aria-label="Filter rows by numeric range"></div>
+              <p id="bin-range"></p>
+            </div>
+          </section>
+        </aside>
+      </div>
+      <section class="data-panel compare-section" aria-labelledby="compare-heading">
+        <div class="panel-head">
+          <div><h2 id="compare-heading">Compare two files</h2><p id="compare-status">Add an updated file to see what changed.</p></div>
+          <div class="actions"><button class="button secondary" id="choose-comparison">Choose second file</button><button class="button quiet" id="clear-comparison" hidden>Remove</button></div>
+        </div>
+        <input type="file" id="comparison-file" accept=".csv,.json,text/csv,application/json" hidden>
+        <p id="comparison-error" class="inspect-error" role="alert" hidden></p>
+        <div id="comparison-result" hidden>
+          <dl class="inspect-metrics compare-metrics" id="compare-summary" aria-label="Comparison summary"></dl>
+          <div class="row-scroll" tabindex="0" aria-label="Comparison by column">
+            <table id="compare-table" class="inspect-table">
+              <thead><tr><th scope="col">Column</th><th scope="col">Change</th><th scope="col">Missing</th><th scope="col">Type mismatches</th><th scope="col">Outliers</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+  <script type="module" src="./src/inspector.js"></script>
+</body>
+</html>
