@@ -46,8 +46,8 @@ function metrics(id, entries) {
   }));
 }
 
-function updateFilter(type, field = null) {
-  state.filter = type ? { type, field } : null;
+function updateFilter(type, field = null, bin = null) {
+  state.filter = type ? { type, field, bin } : null;
   state.page = 0;
   if (field !== null) state.field = field;
   renderRows();
@@ -98,8 +98,45 @@ function renderField() {
   byId("detail-type").options[0].text = `Auto (${field.inferred})`;
   const entries = [["Distinct", field.distinct], ["Missing", field.missing.size],
     ["Type mismatches", field.invalid.size], ["Outliers", field.outlier.size]];
-  if (field.numeric) entries.push(["Min", field.numeric.min], ["Median", field.numeric.median], ["Max", field.numeric.max]);
+  if (field.numeric) entries.push(["Min", field.numeric.min], ["Mean", field.numeric.mean],
+    ["Median", field.numeric.median], ["Max", field.numeric.max]);
   metrics("column-stats", entries.map(([name, value]) => [name, format.format(value)]));
+  renderDistribution(field);
+}
+
+function renderDistribution(field) {
+  const section = byId("column-distribution");
+  section.hidden = !field.numeric;
+  if (!field.numeric) return;
+  const { bins, min, max } = field.numeric;
+  const full = Math.max(1, ...bins.map(bin => bin.rows.size));
+  const selected = state.filter?.type === "distribution" && state.filter.field === state.field ? state.filter.bin : null;
+  const range = bin => `${format.format(bin.lower)}–${format.format(bin.upper)}`;
+  const selectedBin = selected === null ? null : bins[selected];
+  byId("bin-range").textContent = selectedBin ? range(selectedBin) : `${format.format(min)}–${format.format(max)}`;
+  byId("column-bins").replaceChildren(...bins.map((bin, index) => {
+    const button = element("button");
+    const label = `${range(bin)} · ${bin.rows.size} rows`;
+    button.type = "button";
+    button.disabled = !bin.rows.size;
+    button.title = label;
+    button.setAttribute("aria-label", label);
+    button.setAttribute("aria-pressed", String(selected === index));
+    button.style.height = `${Math.max(3, 100 * bin.rows.size / full)}%`;
+    button.addEventListener("click", () => {
+      updateFilter(selected === index ? null : "distribution", state.field, index);
+      byId("rows-heading").focus();
+    });
+    return button;
+  }));
+}
+
+function matchingRows(profile, filter) {
+  if (!filter) return null;
+  if (filter.type === "duplicate") return profile.duplicates;
+  const field = profile.fields[filter.field];
+  if (filter.type === "distribution") return field?.numeric?.bins[filter.bin]?.rows ?? null;
+  return field?.[filter.type] ?? null;
 }
 
 function renderRows() {
@@ -126,7 +163,7 @@ function renderRows() {
   });
   table.tHead.replaceChildren(header);
 
-  const matches = filter?.type === "duplicate" ? profile.duplicates : filter ? profile.fields[filter.field][filter.type] : null;
+  const matches = matchingRows(profile, filter);
   const filtered = matches ? [...matches].sort((a, b) => a - b) : null;
   const total = filtered?.length ?? dataset.rows.length;
   const start = state.page * pageSize;
@@ -157,7 +194,7 @@ function renderRows() {
   }
   table.tBodies[0].replaceChildren(body);
   const fieldName = filter?.field != null ? ` · ${profile.fields[filter.field].name}` : "";
-  byId("row-status").textContent = filter ? issueLabels[filter.type] + fieldName : "All rows";
+  byId("row-status").textContent = filter ? (issueLabels[filter.type] ?? "Selected numeric range") + fieldName : "All rows";
   byId("page-status").textContent = total ? `${start + 1}–${stop} of ${format.format(total)}` : "0 rows";
   byId("clear-filter").hidden = !filter;
   byId("previous-page").disabled = state.page === 0;
@@ -208,10 +245,7 @@ function renderComparison() {
 
 function renderProfile() {
   state.profile = profileDataset(state.dataset, state.overrides, byId("decimal-mark").value === "comma");
-  if (state.filter) {
-    const { field, type } = state.filter;
-    if (field === null ? !state.profile.duplicates.size : !state.profile.fields[field]?.[type].size) state.filter = null;
-  }
+  if (state.filter && !matchingRows(state.profile, state.filter)?.size) state.filter = null;
   state.page = 0;
   metrics("summary", [["Rows", state.profile.rowCount], ["Columns", state.profile.fields.length],
     ["Missing cells", state.profile.totals.missing], ["Duplicate rows", state.profile.totals.duplicate]]

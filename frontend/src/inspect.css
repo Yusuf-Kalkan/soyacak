@@ -38,6 +38,13 @@
 #column-panel label { display: block; color: var(--muted); margin-top: 8px; }
 .column-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 6px 0 0; gap: 6px; }
 .column-stats dd { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+#column-distribution { margin-top: 14px; }
+#column-distribution h3 { font-size: 14px; }
+.column-bins { display: flex; align-items: end; gap: 4px; height: 88px; border-bottom: 1px solid var(--line); margin-block: 7px; }
+.column-bins button { flex: 1; min-width: 0; background: #648472; border: 0; padding: 0; }
+.column-bins button:disabled { cursor: default; background: var(--line); opacity: 1; }
+.column-bins button[aria-pressed="true"] { background: var(--accent-dark); outline: 1px solid var(--accent-dark); }
+#bin-range { font-size: 12px; }
 .compare-section { margin-top: 16px; }
 #compare-status { overflow-wrap: anywhere; }
 .compare-metrics { margin-top: 0; }

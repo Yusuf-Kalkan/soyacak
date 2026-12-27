@@ -20,6 +20,10 @@ test("findings keep the indexes that drive row filters, and type overrides recom
   assert.deepEqual([...profile.fields[1].missing], [7]);
   assert.deepEqual([...profile.fields[1].invalid], [6]);
   assert.deepEqual([...profile.fields[1].outlier], [5]);
+  const numeric = profile.fields[1].numeric;
+  assert.ok(Math.abs(numeric.mean - 971 / 7) < 1e-12);
+  assert.equal(numeric.bins.reduce((total, bin) => total + bin.rows.size, 0), 7);
+  assert.deepEqual([...numeric.bins.at(-1).rows], [5]);
   assert.deepEqual([...profile.duplicates], [8]);
   const overridden = profileDataset(dataset, new Map([["amount", "text"], ["code", "number"]]));
   assert.equal(overridden.fields[1].invalid.size, 0);

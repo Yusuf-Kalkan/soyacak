@@ -1,8 +1,8 @@
-# Multi-Cloud Data Quality Platform (AWS & Azure)
+# Soyacak · Dataset Inspector
 
 **Soyacak · Cloud Computing course project · Yusuf Kalkan**
 
-A serverless data-quality workspace for ingesting small datasets, finding completeness and consistency problems, and comparing dataset versions. The original course submission connected an Azure-hosted frontend to AWS analysis services; this **v2 portfolio branch** extends that system with a richer, responsive quality dashboard and a reproducible synthetic demonstration.
+Open a CSV or flat JSON file, find the rows behind a quality issue, and compare it with an updated copy. The browser inspector runs locally. The signed-in cloud workspace connects an Azure-hosted frontend to AWS analysis services and saves report history.
 
 > **[Open the live portfolio demo](https://dvweb29d41fe2adb1c6ec.z1.web.core.windows.net/portfolio/index.html?demo=1)** — public, credential-free synthetic preview served from the existing Azure static site under an isolated path. The authenticated root app and its AWS processing path are separate from this synthetic preview; release status is recorded in GitHub Actions. The demo uses precomputed reports; it does not simulate an actual cloud upload, authenticate users, or send analytics. The synthetic preview has its own isolated path and does not alter the authenticated root application. The hosted preview depends on the existing 30-day Azure free trial (expected credit window through approximately 11 Jan 2027; exact availability may vary). If the URL stops responding, the local demo instructions below remain usable. The live preview does not connect to the AWS backend.
 
@@ -17,7 +17,7 @@ npm ci
 npm run dev
 ```
 
-Open **http://localhost:5173/inspect.html** to inspect your own UTF-8 CSV or flat JSON file, up to 2 MiB. Files are parsed and compared in the browser. Click a finding to show its rows, or select a column to inspect or override its type. CSV delimiter and decimal mark can be set explicitly.
+Open **http://localhost:5173/inspect.html** to inspect your own UTF-8 CSV or flat JSON file, up to 2 MiB. Files are parsed and compared in the browser. Click a finding or a numeric range to show its rows, or select a column to inspect or override its type. CSV delimiter and decimal mark can be set explicitly. Run `npm test` from `frontend` to check parsing, finding-to-row links, and comparison.
 
 Open **http://localhost:5173/inspect.html?sample=1** to try a fictional orders CSV and see what changed in a cleaned copy. Open **http://localhost:5173/?demo=1** to see the existing cloud-workspace demo, including its precomputed profiling reports and JSON export.
 

@@ -163,6 +163,30 @@ function quantile(values, position) {
   return values[left] * (1 - fraction) + values[Math.ceil(index)] * fraction;
 }
 
+function summarizeNumbers(numbers) {
+  const sorted = numbers.map(entry => entry.number).sort((a, b) => a - b);
+  const min = sorted[0], max = sorted.at(-1);
+  const scale = Math.max(1, Math.abs(min), Math.abs(max));
+  const lower = min / scale, range = max / scale - lower;
+  const count = range ? 8 : 1;
+  const bins = Array.from({ length: count }, (_, index) => ({
+    lower: index === 0 ? min : (lower + range * index / count) * scale,
+    upper: index === count - 1 ? max : (lower + range * (index + 1) / count) * scale,
+    rows: new Set(),
+  }));
+  let scaledTotal = 0;
+  for (const entry of numbers) {
+    const value = entry.number / scale;
+    scaledTotal += value;
+    const bin = range ? Math.min(count - 1, Math.max(0, Math.floor((value - lower) / range * count))) : 0;
+    bins[bin].rows.add(entry.index);
+  }
+  return {
+    min, max, mean: scaledTotal / numbers.length * scale,
+    median: quantile(sorted, 0.5), q1: quantile(sorted, 0.25), q3: quantile(sorted, 0.75), bins,
+  };
+}
+
 export function profileDataset(dataset, overrides = new Map(), decimalComma = false) {
   const seen = new Set(), duplicates = new Set();
   dataset.rows.forEach((row, index) => {
@@ -202,17 +226,15 @@ export function profileDataset(dataset, overrides = new Map(), decimalComma = fa
       else if (type === "number") numbers.push({ index: entry.index, number });
     }
 
-    let numeric = null;
-    if (numbers.length) {
-      const sorted = numbers.map(entry => entry.number).sort((a, b) => a - b);
-      const q1 = quantile(sorted, 0.25), q3 = quantile(sorted, 0.75);
-      if (sorted.length >= 4 && q3 > q1) {
+    const numeric = numbers.length ? summarizeNumbers(numbers) : null;
+    if (numeric) {
+      const { q1, q3 } = numeric;
+      if (numbers.length >= 4 && q3 > q1) {
         const margin = 1.5 * (q3 - q1);
         for (const entry of numbers) {
           if (entry.number < q1 - margin || entry.number > q3 + margin) outlier.add(entry.index);
         }
       }
-      numeric = { min: sorted[0], median: quantile(sorted, 0.5), max: sorted.at(-1) };
     }
     return { name, type, inferred, distinct: distinct.size, missing, invalid, outlier, numeric };
   });
