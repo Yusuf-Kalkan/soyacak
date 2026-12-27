@@ -4,7 +4,9 @@
 
 Open a CSV or flat JSON file, find the rows behind a quality issue, and compare it with an updated copy. The browser inspector runs locally. The signed-in cloud workspace connects an Azure-hosted frontend to AWS analysis services and saves report history.
 
-> **[Open the live portfolio demo](https://dvweb29d41fe2adb1c6ec.z1.web.core.windows.net/portfolio/index.html?demo=1)** — public, credential-free synthetic preview served from the existing Azure static site under an isolated path. The authenticated root app and its AWS processing path are separate from this synthetic preview; release status is recorded in GitHub Actions. The demo uses precomputed reports; it does not simulate an actual cloud upload, authenticate users, or send analytics. The synthetic preview has its own isolated path and does not alter the authenticated root application. The hosted preview depends on the existing 30-day Azure free trial (expected credit window through approximately 11 Jan 2027; exact availability may vary). If the URL stops responding, the local demo instructions below remain usable. The live preview does not connect to the AWS backend.
+[Open Soyacak](https://dvweb29d41fe2adb1c6ec.z1.web.core.windows.net/) · [Try the sample files](https://dvweb29d41fe2adb1c6ec.z1.web.core.windows.net/inspect.html?sample=1)
+
+The public sample opens two fictional datasets and computes their profiles and differences in the browser. You can also inspect your own files without signing in. The Azure static site is hosted on limited-duration trial credits. If the site is unavailable, follow the local instructions below.
 
 ## See it locally — no cloud account required
 
@@ -23,9 +25,9 @@ Open **http://localhost:5173/inspect.html?sample=1** to try a fictional orders C
 
 For a standalone offline preview, build with `npm run build`, run `python -m http.server 8080 --directory dist` from the frontend directory, then open **http://localhost:8080/inspect.html?sample=1**.
 
-## Dashboard preview
+## Cloud workspace demo screenshots
 
-All screenshots below are from the credential-free synthetic demo, captured in an isolated Chrome browser at 1440×1050 and 390×844 viewport sizes. The report is precomputed, not evidence of a live upload.
+The screenshots below show the [synthetic cloud workspace demo](https://dvweb29d41fe2adb1c6ec.z1.web.core.windows.net/portfolio/index.html?demo=1) at 1440×1050 and 390×844. This demo uses precomputed reports.
 
 ![Product overview and sample report](portfolio-evidence/desktop-landing.png)
 
