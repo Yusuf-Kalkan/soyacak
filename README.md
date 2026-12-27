@@ -8,18 +8,20 @@ A serverless data-quality workspace for ingesting small datasets, finding comple
 
 ## See it locally — no cloud account required
 
-Node.js 24 and Python 3.12+ are sufficient. Clone this branch and open the demo:
+Use Node.js 24 to run the frontend:
 
 ```bash
-git clone --branch feature/data-quality-dashboard https://github.com/Yusuf-Kalkan/soyacak.git
+git clone https://github.com/Yusuf-Kalkan/soyacak.git
 cd soyacak/frontend
 npm ci
 npm run dev
 ```
 
-Open **http://localhost:5173/?demo=1**. Pick the original CSV, set it as the baseline, select the cleaned CSV, inspect the comparison, switch to the JSON sample, and export a quality report. Downloadable fixtures are deliberately synthetic and contain no customer or operational data.
+Open **http://localhost:5173/inspect.html** to inspect your own UTF-8 CSV or flat JSON file, up to 2 MiB. Files are parsed and compared in the browser. Click a finding to show its rows, or select a column to inspect or override its type. CSV delimiter and decimal mark can be set explicitly.
 
-For a standalone offline preview, build once with `npm run build`, then from the frontend directory run `python -m http.server 8080 --directory dist` and open http://localhost:8080/?demo=1. No credentials or external requests are required at runtime.
+Open **http://localhost:5173/inspect.html?sample=1** to try a fictional orders CSV and see what changed in a cleaned copy. Open **http://localhost:5173/?demo=1** to see the existing cloud-workspace demo, including its precomputed profiling reports and JSON export.
+
+For a standalone offline preview, build with `npm run build`, run `python -m http.server 8080 --directory dist` from the frontend directory, then open **http://localhost:8080/inspect.html?sample=1**.
 
 ## Dashboard preview
 

@@ -462,7 +462,6 @@ async function start() {
     byId("sign-in").hidden = true;
     byId("environment").hidden = false;
     byId("environment").textContent = "Portfolio preview";
-    byId("sign-in-panel").querySelector(".privacy-note").textContent = "Sample preview. No upload, sign-in or tracking.";
     if (new URLSearchParams(window.location.search).get("demo") === "1") await startDemo();
     return;
   }

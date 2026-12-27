@@ -12,7 +12,7 @@
   <header class="topbar">
     <div class="wrapper topbar-inner">
       <a class="brand" href="./index.html" aria-label="Soyacak home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Soyacak</span></a>
-      <nav class="product-nav" aria-label="Product navigation"><a href="https://github.com/Yusuf-Kalkan/soyacak/tree/feature/data-quality-dashboard" target="_blank" rel="noopener noreferrer">Source code ↗</a></nav>
+      <nav class="product-nav" aria-label="Product navigation"><a href="https://github.com/Yusuf-Kalkan/soyacak" target="_blank" rel="noopener noreferrer">Source code ↗</a></nav>
       <div class="account"><span class="environment" id="environment" hidden></span><span id="account-name"></span><button class="button quiet" id="sign-out" hidden>Sign out</button></div>
     </div>
   </header>
@@ -23,15 +23,15 @@
         <div class="landing-copy">
           
           <h1>Inspect your dataset.</h1>
-          <p>Find missing values, duplicate rows and outliers in CSV and JSON files. Compare datasets and export your results.</p>
-          <div class="actions landing-actions"><button class="button primary" id="demo-button">Try the sample</button><button class="button secondary" id="sign-in" disabled>Sign in with Microsoft</button></div>
-          <small class="privacy-note">Only samples are public. Sign in to upload your own files.</small>
+          <p>Open a CSV or JSON file, find the rows behind each issue, and compare it with an updated version.</p>
+          <div class="actions landing-actions"><a class="button primary" href="./inspect.html">Open a file</a><a class="button secondary" href="./inspect.html?sample=1">Try sample files</a><button class="button quiet" id="sign-in" disabled>Sign in with Microsoft</button></div>
+          <small class="privacy-note">Files opened in the inspector stay on this device.</small>
+          <button class="button quiet" id="demo-button">Cloud workspace demo</button>
         </div>
         <div class="landing-example" aria-label="Example data quality report">
-          <div class="example-header"><div><span class="file-icon">CSV</span><div><strong>sample-operations.csv</strong></div></div><span class="example-label">Sample</span></div>
-          <div class="example-summary"><div><span>Rows</span><strong>101</strong></div><div><span>Complete cells</span><strong>98.7%</strong></div><div><span>Duplicate rows</span><strong>1</strong></div></div>
-          <table class="mini-table"><thead><tr><th scope="col">Column</th><th scope="col">Missing</th><th scope="col">Outliers</th></tr></thead><tbody><tr><th scope="row">daily_sessions</th><td class="issue-ink">5</td><td class="issue-ink">1</td></tr><tr><th scope="row">price_kwh</th><td class="issue-ink">3</td><td>0</td></tr><tr><th scope="row">power_kw</th><td>0</td><td>0</td></tr></tbody></table>
-          <div class="example-finding"><span class="signal" aria-hidden="true">!</span><div><strong>2 fields to review</strong><p>8 missing cells · 1 outlier</p></div></div>
+          <div class="example-header"><div><span class="file-icon">CSV</span><div><strong>sample-orders.csv</strong></div></div><span class="example-label">Sample</span></div>
+          <div class="example-summary"><div><span>Rows</span><strong>8</strong></div><div><span>Missing cells</span><strong>1</strong></div><div><span>Duplicate rows</span><strong>1</strong></div></div>
+          <table class="mini-table"><thead><tr><th scope="col">Column</th><th scope="col">Finding</th></tr></thead><tbody><tr><th scope="row">amount</th><td class="issue-ink">1 missing value</td></tr><tr><th scope="row">amount</th><td class="issue-ink">1 type mismatch</td></tr><tr><th scope="row">amount</th><td class="issue-ink">1 outlier</td></tr></tbody></table>
           
         </div>
       </div>

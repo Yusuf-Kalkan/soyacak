@@ -5,7 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host localhost --port 5173 --strictPort",
-    "build": "vite build"
+    "build": "vite build",
+    "test": "node --test tests/inspect-data.test.js"
   },
   "dependencies": {
     "@azure/msal-browser": "^4.25.0"
